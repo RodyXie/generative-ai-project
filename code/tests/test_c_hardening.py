@@ -52,6 +52,13 @@ def fixture(root):
 
 
 class HandoffTests(unittest.TestCase):
+    def test_review_csv_neutralizes_formulas_without_altering_json_answers(self):
+        from c_review_outputs import spreadsheet_text
+        for value in ['=1+1', '+SUM(A1)', '-1+2', '@SUM(A1)', '  =1+1', '\t=1+1', '\r=1+1', '\n=1+1']:
+            self.assertEqual(spreadsheet_text(value), "'" + value)
+        for value in ['Yes', 'No improvement', 'A=B', 0, False]:
+            self.assertEqual(spreadsheet_text(value), value)
+
     def test_pilot_is_deterministic_and_covers_types_yes_no(self):
         with tempfile.TemporaryDirectory() as tmp:
             _, questions, _ = fixture(Path(tmp))
@@ -144,23 +151,30 @@ class TinyModelIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         from tokenizers import Tokenizer
-        from tokenizers.models import WordLevel
-        from tokenizers.pre_tokenizers import Whitespace
+        from tokenizers.models import BPE
+        from tokenizers.pre_tokenizers import ByteLevel
+        from tokenizers.decoders import ByteLevel as ByteLevelDecoder
+        from tokenizers.trainers import BpeTrainer
         from transformers import PreTrainedTokenizerFast, Qwen2Config, Qwen2ForCausalLM
         cls.temporary = tempfile.TemporaryDirectory()
         cls.root = Path(cls.temporary.name)
         cls.data_dir, _, cls.selections = fixture(cls.root)
         cls.model_dir = cls.root / 'tiny-random-qwen-execution-only'
-        backend = Tokenizer(WordLevel({'[UNK]': 0, '[PAD]': 1, '[EOS]': 2, 'Yes': 3, 'No': 4,
-                                      'red': 5, 'fox': 6, 'blue': 7, 'Why': 8, 'Answer': 9}, unk_token='[UNK]'))
-        backend.pre_tokenizer = Whitespace()
+        backend = Tokenizer(BPE(unk_token='[UNK]'))
+        backend.pre_tokenizer = ByteLevel(add_prefix_space=False)
+        backend.decoder = ByteLevelDecoder()
+        backend.train_from_iterator(['red fox blue fox Why Answer Yes No'],
+            BpeTrainer(vocab_size=300, initial_alphabet=ByteLevel.alphabet(),
+                       special_tokens=['[UNK]', '[PAD]', '[EOS]']))
         tokenizer = PreTrainedTokenizerFast(tokenizer_object=backend, unk_token='[UNK]', pad_token='[PAD]', eos_token='[EOS]',
                                             model_input_names=['input_ids', 'attention_mask'])
         tokenizer.chat_template = "{% for message in messages %}{{ message['role'] + ': ' + message['content'] + '\\n' }}{% endfor %}{% if add_generation_prompt %}assistant: {% endif %}"
         tokenizer.save_pretrained(cls.model_dir)
+        backend.model.save(str(cls.model_dir))
         config = Qwen2Config(vocab_size=len(tokenizer), hidden_size=16, intermediate_size=32,
             num_hidden_layers=1, num_attention_heads=2, num_key_value_heads=1,
-            max_position_embeddings=32768, eos_token_id=2, pad_token_id=1)
+            max_position_embeddings=32768, eos_token_id=2, pad_token_id=1,
+            tokenizer_class='PreTrainedTokenizerFast')
         Qwen2ForCausalLM(config).save_pretrained(cls.model_dir)
 
     @classmethod
@@ -263,6 +277,8 @@ class TinyModelIntegrationTests(unittest.TestCase):
         kwargs = model_class.from_pretrained.call_args.kwargs
         self.assertEqual(kwargs['device_map'], {'': 'cpu'})
         self.assertTrue(kwargs['low_cpu_mem_usage'])
+        self.assertTrue(kwargs['use_safetensors'])
+        self.assertFalse(kwargs['trust_remote_code'])
         model_class.from_pretrained.return_value.to.assert_not_called()
 
     def test_subset_summary_and_human_review_export(self):

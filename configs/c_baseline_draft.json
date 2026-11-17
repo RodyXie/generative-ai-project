@@ -8,6 +8,6 @@
   "max_new_tokens": 128,
   "seed": 42,
   "prompt_sha256": "f2df78c04d878e9be7f319766a29f312a44845ddce9d1cf75a8aab5980ea4d17",
-  "transformers_version": "4.57.6",
+  "transformers_version": "5.10.4",
   "tokenizers_version": "0.22.2"
 }
