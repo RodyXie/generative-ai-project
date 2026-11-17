@@ -71,6 +71,7 @@ def load_model(torch, model_class, args, device):
     # Explicit placement avoids silently changing inference to CPU/disk offload.
     return model_class.from_pretrained(args.model, revision=args.revision,
         dtype=getattr(torch, args.dtype), local_files_only=args.local_files_only,
+        use_safetensors=True, trust_remote_code=False,
         attn_implementation='sdpa', low_cpu_mem_usage=True, device_map={'': device}).eval()
 
 
@@ -107,14 +108,14 @@ def execute(args):
     if args.limit and not args.longest_first:
         questions = questions[:args.limit]
     tokenizer = AutoTokenizer.from_pretrained(args.model, revision=args.revision,
-                                             local_files_only=args.local_files_only)
+        local_files_only=args.local_files_only, trust_remote_code=False)
     prepared = []
     qmap = {q['question_id']: q for q in all_questions}
     for q in questions:
         item = build_input(q, papers[q['paper_id']], args.condition, tokenizer, selections.get(q['question_id']))
         item['has_float_evidence'] = q['has_float_evidence']
         item['prompt_tokens'] = len(tokenizer.apply_chat_template(
-            item['messages'], tokenize=True, add_generation_prompt=True))
+            item['messages'], tokenize=True, add_generation_prompt=True, return_dict=False))
         prepared.append(item)
     if args.longest_first:
         prepared.sort(key=lambda p: p['prompt_tokens'], reverse=True)

@@ -10,6 +10,14 @@ from c_runtime import atomic_json, file_hash, recover_journal
 from third_party.qasper_evaluator import get_answers_and_evidence
 
 
+def spreadsheet_text(value):
+    """Neutralize formula-like untrusted CSV text; canonical JSON stays unchanged."""
+    if isinstance(value, str) and (value.startswith(('\t', '\r', '\n')) or
+                                  value.lstrip().startswith(('=', '+', '-', '@'))):
+        return "'" + value
+    return value
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run-dir', type=Path, required=True)
@@ -51,7 +59,7 @@ def main():
     with (args.run_dir / 'review_dev.csv').open('w', newline='') as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows({key: spreadsheet_text(value) for key, value in row.items()} for row in rows)
     report = {'purpose': 'human QA flags, not model validation or a substitute for manual review',
               'questions': len(rows), 'scope': 'pilot_subset' if run['is_subset'] else 'full_dev',
               'hit_output_limit': sum(r['hit_output_limit'] for r in rows),
