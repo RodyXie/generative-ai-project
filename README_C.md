@@ -1,169 +1,104 @@
-# C 的 baseline、恢复运行与 GPU 使用说明
+# C：QASPER baseline、GPU结果与复现
 
-更新：2026-11-15。当前路线为**正文＋图表 caption，先跑未经微调的 Qwen baseline**。
-QLoRA 与 OCR 仍为可选后续工作；最终 oracle 子集规则需要与 A 对齐。
+更新：2026-11-16（纽约时间）。正文＋caption文本方案；先完成未微调baseline，QLoRA/OCR仍是可选后续工作。
 
-## 当前已完成与边界
+## 当前结果
 
-- train/dev 数据准备；官方评测封装与逐题分数；1,005 道 dev 人工答案回填自测，Answer F1 与 Evidence F1 均 100%，缺失预测 0，与官方 CLI 一致。
-- 23 项本地自动测试（安装 C 依赖后包含随机微型 Qwen 的 CPU 集成测试）。覆盖中断恢复、损坏记录、配置变化拒绝、准备后运行、模型加载失败、全量/小样本汇总、人工检查导出及原有评分/输入规则。
-- 人工 selector 1,005 题的交接文件已检查通过。BM25 文件仍未提供，拿到后再检查，未用其他方法冒充 BM25。
-- 固定 32 题 dev 检查集：四类各 8 题，Yes/No 各 4 题，含 5 道图表证据题。按第一条 gold reference 的类型固定分组，不受模型预测影响；这是有意均衡的 QA 样本，不代表 dev 分布。
-- 同一模型/prompt 的可恢复生成流程与结果汇总已经实现。
-- **真实 7B 推理、CUDA 加载/16k 峰值显存测量、baseline 成绩仍未完成。** tokenizer-only 检查和随机微型模型执行测试不代表预训练模型表现。
-- A 的 common/data_prep/train_selector/eval_selection 与官方 evaluator 保持原样；未打开或复制 test 数据。
+同一 Qwen/Qwen2.5-7B-Instruct 固定revision、bfloat16、greedy、batch size 1、seed42、输出上限128 token，在全部1,005题dev上：
 
-## 1. 安装与本地检查
+- question-only：Answer F1 13.98。
+- text-prefix-16k（代码条件 full16k）：Answer F1 43.28。
+- human-supervised selector top-3：Answer F1 40.05，Evidence F1 35.33。
+- BM25 top-3：Answer F1 31.73，Evidence F1 17.44。
 
-从包含 `code/`、`data/` 的项目根目录运行。沿用 GPU 机器已有的 CUDA PyTorch；安装 C 的固定依赖：
+四组缺失预测、空输出均为0。human是A提供的学习型selector输出，不是gold/oracle。utility selector尚未评测，不能据这些结果回答人工标签与utility标签谁更好。
+
+完整方法、数据核验、分组成绩、置信区间、输出上限及老师反馈回应见 [baseline报告](reports/C_BASELINE_RESULTS.md)。[成绩CSV](reports/baseline_dev.csv) 与 [95项可靠性核验](reports/audit.json) 已保留。
+
+真实AWS A10G最长3题显存试跑通过，PyTorch分配峰值17.28GiB；官方7B小样本和四组全量dev均已完成。实例已确认Stopped，磁盘仍保留。没有访问test，没有执行微调/OCR/utility训练，没有新增k敏感性推理。
+
+## 环境
+
+固定候选配置在 `configs/c_baseline_draft.json`，模型revision：`a09a35458c702b33eeacc393d103063234e8bc28`。文件名和status字段保留为原运行的草稿快照，避免改变历史hash；最终团队冻结仍需确认，不把它当作11/23正式冻结通知。
+
+- 已验证GPU：Ubuntu24.04、Python3.13.18、PyTorch2.11.0+cu130、CUDA13.0、A10G。
+- Transformers5.10.4、tokenizers0.22.2、accelerate1.15.0及其他直接依赖见 `code/requirements_c.txt`。
+- 复用提供方CUDA兼容的PyTorch，至少2.6。不要无意从pip另装一整套torch/CUDA。
+- 在现有venv上再建立 `--system-site-packages` 嵌套venv不一定继承原venv的torch。此次AWS项目venv显式用 `.pth` 引用 `/opt/pytorch/lib/python3.13/site-packages`；安装前应先检查项目Python的torch路径、版本、CUDA和bf16支持，安装后再检查一次。
+- 模型强制safetensors且不允许remote model code。旧Transformers4.57.6已因公开安全记录替换；改环境后开新目录，不恢复旧环境运行。
 
 ```bash
+python -c 'import torch; print(torch.__version__, torch.__file__, torch.cuda.is_available(), torch.cuda.is_bf16_supported())'
 python -m pip install -r code/requirements_c.txt
 python -m unittest discover -s code/tests -v
-python code/c_selftest.py
-python code/c_preflight.py --selections outputs/selectors/human/selections_human_dev.jsonl \
-  --method human --output outputs/c/preflight_human_dev.json
+```
+
+已有24项测试通过，包括随机微型Qwen CPU执行、加载失败、中断恢复、完整性/配置拒绝、CSV安全导出等。真实模型成绩不等于这些自测的通过率。
+
+## 数据与交接
+
+只准备train/dev，不运行会读test的通用脚本默认命令：
+
+```bash
+python code/c_prepare_data.py
 python code/c_make_pilot.py
+python code/c_preflight.py --method human --selections outputs/selectors/human/selections_human_dev.jsonl
+python code/c_preflight.py --method bm25 --selections outputs/selectors/bm25/selections_bm25_dev.jsonl
+python code/c_selftest.py
 ```
 
-无需生成模型即可检查 B 的文件：
+B的 `rody/bm25` 分支真实BM25文件已验证，覆盖1,005题。源码和结果的分工保留；不改B的utility实现，不把BM25当utility。
+
+数据与输出默认被 `.gitignore` 排除。其他成员从官方发布包取得train/dev后可重新生成数据；selector结果需要从对应成员分支取得。首次GPU只上传明确选定train/dev、代码及选择文件，不上传test、凭证或本机环境。
+
+## 运行顺序
+
+在已分配的GPU节点运行，先做固定32题输出检查和最长3题显存试跑，不能只测短输入：
 
 ```bash
-python code/c_preflight.py --selections outputs/selectors/bm25/selections_bm25_dev.jsonl \
-  --method bm25 --output outputs/c/preflight_bm25_dev.json
-```
-
-检查题号完整且不重复、paper 对应、段落编号属于该论文、top-3 数量，以及正文/caption 的官方 `eval_string`。
-当前 BM25 缺失时上述命令会明确失败；拿到 B 的真实输出后再运行。
-
-## 2. 共用配置：当前是待 pilot 验证的草稿
-
-`configs/c_baseline_draft.json` 固定：
-
-- 模型 Qwen/Qwen2.5-7B-Instruct，不做任务微调；revision 固定为 `a09a35458c702b33eeacc393d103063234e8bc28`。
-- bfloat16、greedy、batch size 1、最多生成 128 token、seed 42。
-- prompt 哈希、Transformers 4.57.6、tokenizers 0.22.2。
-
-这是**候选 baseline 配置**，不是声称已经完成 11/23 的最终冻结。先做真实 GPU pilot，检查答案质量、生成长度和资源，再确定最终版本给 B。需要改用 3B、精度或生成长度时，新建配置和运行目录，不混入旧结果。
-
-运行时还会记录实际 PyTorch/Accelerate/CUDA、设备、tokenizer 序列化与 chat template、数据与相关源代码哈希。恢复时若任一项改变，程序拒绝续跑。
-
-## 3. GPU 就绪后先做小样本
-
-在获得的 GPU 节点/服务器上运行：
-
-```bash
+python code/c_generate.py --condition full16k --config configs/c_baseline_draft.json \
+  --longest-first --limit 3 --device cuda --out-dir outputs/c/new-memory-check
 python code/c_generate.py --condition question-only --config configs/c_baseline_draft.json \
-  --question-ids data/processed/c_pilot_dev.json --device cuda \
-  --out-dir outputs/c/pilot-v2/question-only
-
-python code/c_review_outputs.py --run-dir outputs/c/pilot-v2/question-only
-
-python code/c_generate.py --condition full16k --config configs/c_baseline_draft.json \
-  --question-ids data/processed/c_pilot_dev.json --device cuda \
-  --out-dir outputs/c/pilot-v2/full16k
-
-python code/c_review_outputs.py --run-dir outputs/c/pilot-v2/full16k
+  --question-ids data/processed/c_pilot_dev.json --device cuda --out-dir outputs/c/new-pilot/question-only
+python code/c_review_outputs.py --run-dir outputs/c/new-pilot/question-only
 ```
 
-BM25 的小样本要使用**同一个**题号文件，并增加 `--selections`。
-生成器会检查 B 文件覆盖全部 dev 题，再选择这 32 题；不要给不同条件抽不同样本。
+`c_review_outputs.py`只导出供审阅的CSV和提示，不代表成员C已人工审阅。完整全文试跑还需用同一32题清单运行full16k。小样本汇总显式使用 `--allow-subset`，不能混入正式全量表。
 
-`review_dev.csv` 包含问题、参考答案、原始/规范化输出、官方逐题 F1、图表标记、token 数和截断标记，供成员 C 人工检查。
-`review_flags_dev.json` 只给检查提示；`human_review_completed` 默认 false，不能把导出完成当作人工已检查。
-短答案格式提示基于第一条参考答案，混合标注题应人工判断。
-
-小样本表需显式标注，不能混入正式全量 baseline：
-
-```bash
-python code/c_summarize.py --runs outputs/c/pilot-v2/question-only outputs/c/pilot-v2/full16k \
-  --allow-subset --output outputs/c/pilot-v2/pilot_comparison.csv
-```
-
-## 4. 最长输入的显存试跑
-
-```bash
-python code/c_generate.py --condition full16k --config configs/c_baseline_draft.json \
-  --longest-first --limit 3 --device cuda --out-dir outputs/c/memory-v2
-```
-
-32 题输出检查与最长 3 题显存试跑用途不同。不能只测短输入就认为 16k 能运行。
-
-模型以低主机内存方式直接放到指定设备，不自动改为 CPU/disk offload。`run.json` 的每次 attempt 分开记录：
-
-- `model_loading`：模型加载耗时、采样 CPU RSS 峰值、PyTorch CUDA 分配/保留显存峰值。
-- `generation`：生成阶段的同类资源记录。
-- 每道题还记录实际生成耗时、输入与输出 token 数、是否因为长度限制结束。
-
-CPU RSS 峰值是 20ms 采样估计；CUDA 数字不包含所有驱动/外部进程显存。尚需在实际 GPU 验证，不能据本地 CPU 测试断言 7B/16k 已能装入指定 GPU。
-
-## 5. 中断后恢复
-
-使用原命令、相同参数和输出目录，**只增加 `--resume`**：
-
-```bash
-python code/c_generate.py --condition full16k --config configs/c_baseline_draft.json \
-  --question-ids data/processed/c_pilot_dev.json --device cuda \
-  --out-dir outputs/c/pilot-v2/full16k --resume
-```
-
-每题在 `records_dev.jsonl` 中同时提交答案与日志，并 flush/fsync；导出的预测/日志由这份记录重建。
-程序会检查配置、输入、代码与环境，保留已提交题目，仅生成剩余题。并发写同一目录会被拒绝。
-最后一条未完成写入可被丢弃并重算；已经提交的记录校验失败则停止，不自动掩盖损坏。
-
-SIGTERM/常规中断会尽量写失败阶段；SIGKILL 或节点掉电不能保证最后一段资源遥测完整，恢复后会标 `telemetry_incomplete`。已完成题的推理时间仍保留。
-汇总同时提供成功题目的推理耗时与所有已记录尝试的加载/运行耗时，不将失败重试费用隐藏。
-
-**本版只恢复 schema_version=2 的新运行。旧版实验、自测和原始输出保留；不要强行恢复旧 schema。**
-Mac 上 prepare-only 的运行环境与 GPU 环境不同；把代码、数据和固定题号清单传到 GPU 后创建新运行目录，不直接在 GPU 上恢复 Mac 的准备目录。
-
-## 6. 真实 midway baseline
-
-完成 pilot 与配置确认、取得 B 的 BM25 后，在已分配的单 GPU 上运行：
+三组midway基础条件（question-only、full16k、BM25）的通用runner：
 
 ```bash
 bash code/c_run_baselines.sh
 ```
 
-它先检查 BM25 和 CUDA，再依次运行 question-only、全文 16k、BM25，最后生成全量 dev CSV。
-已有 schema-v2 运行会按完全相同配置恢复；不会覆盖旧配置结果。
-可用 `C_MODEL_CONFIG`、`C_RUN_ROOT`、`C_BM25_SELECTIONS`、`C_PYTHON_BIN` 指定路径。
+此次已完成的四组真实结果还包括human。运行human使用同一 `c_generate.py`，条件 `human` 并传入对应 `--selections`，不加 `--limit/--question-ids` 即全量dev。
 
-分数：CSV 为 0–100，逐题与官方 JSON 为 0–1。question-only/full text 不报告 Evidence F1。
-官方按类型的样本数可能随最佳 reference 改变，表中保留每类型计数。
+已有输出目录不覆盖；同一命令只增加 `--resume` 可恢复schema-v2运行。journal每题flush/fsync并带checksum，输出CSV/JSONL从journal导出。恢复时模型、prompt、tokenizer、精度、代码、环境、数据或题号计划改变均会被拒绝。SIGKILL/掉电可导致资源遥测不全，不能把缺失遥测当完整耗时。
 
-## 7. AWS 与 ACCESS
+## 不开GPU的可靠性复核
 
-这套代码不依赖 AWS API，可以放在 AWS GPU 服务器或 ACCESS 获批资源的 GPU 作业中运行。
-ACCESS 不是注册账号就有 GPU：还需要 allocation、资源兑换/审批和具体资源账号。
-你目前只有账号，尚未提供 allocation；本次没有提交申请或新建付费资源。
+原始train/dev发布包的官方SHA-256：`a28fdf966db827bcee3d873107d6b6669864fb7ca8fbf73a192f5e39191bdb5a`。
 
-- 优先问课程教师/导师是否已有可加入的 allocation。若新申请，先核对 PI 身份资格和所需材料。
-- 研究生作为负责人通常需导师支持信；本科生不能独立作为 PI。课程教学用途由教师牵头更合适。
-- Explore 官方入门流程提及较快反馈，但资源兑换审批可需一周，资源账号也可能另需时间；不保证赶上 11/20。
-- 不同资源的 scheduler、account、partition、GPU 申请参数和环境不同。选定实际资源后再写其提交脚本；本次不猜测这些参数。
-- ACCESS 上先通过资源的调度器取得 GPU 作业，再在作业内调用本项目脚本，不在共享登录节点直接跑模型。
-- 队列墙钟时间到期后可在新作业内以相同环境和参数 `--resume`。模型缓存应按资源政策放在可用计算节点访问的位置；离线节点可先按资源文档准备模型，运行时用 `--local-files-only`。
+在具有相同tokenizer文件的环境中运行（本脚本不加载模型权重、不生成答案）：
 
-官方参考：
-[ACCESS 申请流程](https://allocations.access-ci.org/get-your-first-project)、
-[资格政策](https://allocations.access-ci.org/allocations-policy)、
-[免费计算资源说明](https://allocations.access-ci.org/)、
-[Transformers 模型加载](https://huggingface.co/docs/transformers/v4.57.1/en/main_classes/model)。
+```bash
+python code/c_audit_results.py --project-root . --runs-root /path/to/full-dev \
+  --official-release /path/to/qasper-train-dev-v0.3.tgz \
+  --original-evaluator /path/to/original/qasper_evaluator.py \
+  --out-dir outputs/c/reliability-review
+```
 
-## 8. 实验口径与后续交接
+原始官方evaluator需从官方发布途径单独保存；不需要打开test JSON。tokenizer以固定revision从现有HF缓存离线加载。脚本核验源包、字节一致性、重新预处理、4,020条输入重建、journal/export一致性、四组独立官方CLI评分等；另给固定分组、图表子集、论文cluster bootstrap区间和触顶题CSV。核验不能证明每条gold正确，也不能证明模型预训练或selector训练完全无污染，训练来源需A/B提供日志确认。
 
-- 4k/16k 指证据块的 4,096/16,384 token，不含问题、指令、chat template 和输出。
-- selector 先取 ranked_ids[:3] 再按文档顺序排列，输出证据使用 eval_string；正文和图表标题继续采用文本输入。
-- 逐题日志带 has_float_evidence，A 可按题号合并逐题分数做图表题分析。C 本次不增加 OCR 工作。
-- Oracle 实现仍按 A 的现有任务说明；与旧 proposal 的子集/utility-oracle 差异需在最终主实验前对齐，本次未擅自更改。
-- B 计算 utility 时复用 c_prompt.messages_for 与 candidate_text。最终冻结还需固定 tokenizer/chat template、dtype 和模型 revision；候选配置不是正式冻结通知。
-- 开发命令仍只用 dev，不启用 test；12/3 的单次最终 test runner 后续单独准备。
-- LED 的引用结果不能自动代替课程复现要求，团队需按 staff 反馈确认安排。
+## 后续工作与边界
 
-## AI 与人工验证记录
+- 保留本轮128-token原始结果。全文24题、human10题、BM256题触顶，不能删题抬分；延长输出或改prompt属于新的受控实验。
+- k=3是主设置，k=1/3/5敏感性尚未实施；当前代码仍固定top-3，需要显式实现k参数及日志、验证后再跑。
+- 4k/16k是证据块token预算，不含问题/指令/chat模板/输出。候选按统一 `candidate_text` 拼接，选择先取排名前3再按文档顺序呈现；评测证据使用 `eval_string`。
+- 官方类型分组可随预测匹配到的最佳reference改变；固定分组和图表题比例的分母见报告。图像、表格内容、公式占位符都是限制，caption不能代替它们。
+- 最终oracle子集/规则需与A及proposal对齐。utility独立打分忽略互补与冗余，需先明确限制再决定小规模组合实验。
+- ACCESS只有账号不等于有GPU，仍需allocation和具体资源账号；在获批GPU作业内运行，不在共享登录节点跑模型。
+- AWS运行费用需事先有预算，预算告警不是硬限制。此次采用150分钟开机停机timer及独立任务timeout；Stopped不删除EBS，保留磁盘仍计费。不要把长期AWS/GitHub凭证放入实例。
+- 最终test只按课程约定单独运行；LED引用成绩不自动替代课程复现要求。
 
-Codex 辅助实现 C 的生成/评测/测试/运行文档及本轮恢复机制。验证包括官方 1,005 题人工答案回填、23 项自动测试、随机初始化微型 Qwen 的 CPU 中断/恢复集成测试、正式 7B tokenizer 的输入准备。
-成员 C 仍需完成真实模型输出的人工抽查、GPU 资源测量和结果解释；不能把这些待做项写成已完成。
-
-`data/`、`outputs/`、缓存、虚拟环境和模型权重不提交 Git。此目录来自 ZIP 快照，尚未有 Git 历史/账号凭证；后续提交代码需另外设置版本库。
+Codex辅助实现、核验与写作；成员C仍需确认案例解释、最终冻结和结果表述。原始GPU结果及hash记录保留，本报告没有将助手审阅标为人工验收。

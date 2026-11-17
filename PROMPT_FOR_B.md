@@ -1,35 +1,29 @@
-# 给 B 的 prompt 交接草稿（未冻结，未发送）
+# 给B的生成器交接：已完成baseline，待团队最终冻结
 
-当前版本：`c-draft-v1`，实现在 `code/c_prompt.py`。
-是否微调、最终 checkpoint、dtype、模型 revision 都尚待 GPU smoke 后确定，最晚 11/23 冻结。
-不要将当前草稿用于正式全量 utility 计算后再更换模板。
+更新：2026-11-16。真实7B pilot、最长16k显存和四组全量dev已完成；结果见 `reports/C_BASELINE_RESULTS.md`。本文件未直接发送给B。
+
+当前统一输入仍为 `code/c_prompt.py` 的 `c-draft-v1`：
 
 ```python
-from c_prompt import messages_for, SYSTEM_PROMPT, USER_TEMPLATE, PROMPT_SHA256
+from c_prompt import messages_for, PROMPT_SHA256
 from common import candidate_text
-
 single_paragraph_messages = messages_for(question, candidate_text(candidate))
 no_evidence_messages = messages_for(question, '')
 ```
 
-用同一个 Qwen tokenizer 的 `apply_chat_template(..., add_generation_prompt=True)`。
-两种 utility 条件只替换 evidence，不改变系统指令和问题模板。C 的全部生成条件也共用该函数。
+冻结候选必须保持：
 
-Utility 计算需要 teacher-forced 答案 token log probability，不能用生成结果 F1 代替。
-只计算答案 token 的 log probability，正确屏蔽 prompt/padding，并统一答案 token 长度口径；
-拼接答案后应检查 token 边界。具体 utility 实现和验证由 B 负责。
+- 模型：Qwen/Qwen2.5-7B-Instruct；revision `a09a35458c702b33eeacc393d103063234e8bc28`。
+- bf16；Transformers5.10.4、tokenizers0.22.2。GPU实际torch2.11.0+cu130。因安全升级，不再使用旧4.57.6。
+- prompt SHA-256：`f2df78c04d878e9be7f319766a29f312a44845ddce9d1cf75a8aab5980ea4d17`。
+- tokenizer/backend SHA-256：`d45a2f780107c285e830ea2645d4c7e5e1e03bb6fd975d35487f1a3b1197ad7d`；chat template SHA-256：`2e2d2512cfe46af53dc1eed45368ecaab26ac4461c480e6b69fe571cf0ceaa75`。
 
-冻结时需要一起记录：
-- 模型 ID、immutable revision；若有微调，另给 adapter/checkpoint 路径和校验信息。
-- tokenizer revision、chat template、dtype。
-- `PROMPT_SHA256` 与答案 token 计分边界约定。
-- C 使用的证据拼接函数和文档顺序规则。
+B新上传的 `score_utility.py` 已支持 `--prompt-module c_prompt`。应显式传固定 `--revision`，不要默认moving main；在本项目code可导入的环境使用统一模块。先对小样本验证边界、显存和耗时，再决定全量。
 
-当前 C 的后处理只把完整短答案规范化为 Yes / No / Unanswerable，保留其他答案原文。
-utility 参考答案采用 A 提供的官方格式答案，不对其做这种生成后处理。
+Utility用teacher-forced答案token log probability，不能用生成答案F1代替。B当前实现按答案token数归一化、空证据作baseline；只比较答案token，正确屏蔽padding并检查拼接边界。训练仅用train eligible样本；A需提供human训练targets、拆分/训练日志与checkpoint说明，以验证公平比较。
 
-## 本轮新增的 baseline 候选配置
+C的生成后处理只规范完整短答案Yes/No/Unanswerable，其他原文保留；utility参考答案仍采用A提供的官方答案格式，不做生成后处理。
 
-`configs/c_baseline_draft.json` 已固定一个待 GPU pilot 验证的 7B 模型提交、prompt 哈希和生成参数。
-当前仍不是正式冻结通知。请在 C 完成真实 GPU/output pilot 后，再共同确认用于全量 utility 的版本。
-C 的新运行日志还记录 tokenizer/backend 与 chat template 哈希、精度和软件环境；这些也属于交接内容。
+当前生成器主实验top-3，取ranked_ids[:3]再按文档顺序排列；段落展示统一candidate_text。老师建议的k=1/3/5和组合/冗余实验尚未执行。独立段落utility忽略互补与重复，应在方法与局限中说明。
+
+`configs/c_baseline_draft.json` 保留原运行快照，以免改变旧run hash；文件名/status不表示已经做最终团队冻结。成员C和团队确认后另定最终冻结记录，不覆盖原始配置或混入不同模型/环境的utility分数。
