@@ -1,6 +1,6 @@
 # C：QASPER baseline、GPU结果与复现
 
-更新：2026-11-16（纽约时间）。正文＋caption文本方案；先完成未微调baseline，QLoRA/OCR仍是可选后续工作。
+更新：2026-11-16（纽约时间）。Midway 使用未微调 baseline。QLoRA 不是 11/20 的交付，也不是当前交给 B 的模型。
 
 ## 当前结果
 
@@ -16,6 +16,37 @@
 完整方法、数据核验、分组成绩、置信区间、输出上限及老师反馈回应见 [baseline报告](reports/C_BASELINE_RESULTS.md)。[成绩CSV](reports/baseline_dev.csv) 与 [95项可靠性核验](reports/audit.json) 已保留。
 
 真实AWS A10G最长3题显存试跑通过，PyTorch分配峰值17.28GiB；官方7B小样本和四组全量dev均已完成。实例已确认Stopped，磁盘仍保留。没有访问test，没有执行微调/OCR/utility训练，没有新增k敏感性推理。
+
+## Midway（11/20）可以写的结论
+
+生成器是未微调的 Qwen2.5-7B-Instruct，不是 QLoRA checkpoint。四组成绩使用同一个 prompt、同一次冻结候选和全部 1,005 道 dev 题，因此这四行可以互相比较。
+
+可以写：
+
+- 没有论文证据时 Answer F1 为 13.98；证据前缀最多 16,384 token 时为 43.28。
+- human top-3 为 40.05，BM25 top-3 为 31.73。human 高于 BM25 8.32，论文 cluster bootstrap 的 95% 区间是 [6.03, 10.43]。这个比较只在 k=3 成立。
+- Evidence F1 只报告选择条件：human 35.33，BM25 17.44。
+
+不能写成已经成立的结论：
+
+- utility 还没有选择文件，也没有生成结果。不能写人工证据和 utility 证据谁更好。
+- 全文比 human 高 3.22，区间 [1.31, 5.15]。这不支持“16k 下选择最多和全文打平、差距约 1 分”。全文最多有 16,384 个证据 token，selector 只有 3 段，差距不能单独归因于选错段落。
+- 4k 全文没有跑。1,005 题里 645 题的证据长于 4,096 token，所以“4k 时选择会优于全文”尚无结果。human 与 BM25 的证据最长为 1,296 和 1,245 token，以后只需补跑 `full4k`。
+- 输入只有 caption，没有图表图像。164 题至少有一条 reference 引用图表。
+- 固定类型为 none 的题上，question-only 是 95.79，全文是 61.00。不能写更多上下文总是更好。
+- 跨方法类型比较用报告里的固定第一 reference 表。官方按当前预测匹配类型，各方法题数不同。
+
+LED 论文报告 dev/test Answer F1 为 28.0/33.6，Evidence F1 为 23.9/29.9。复现是 A 的任务。这两个数是引用，不是 C 的结果。
+
+`outputs/c/reliability-review/full16k_24_case_review.csv` 中 24 道全文题碰到 128-token 上限，成员 C 的复核仍是 pending。保留原分数。每题只标“第一句已答到”“列表被截断”或“答非所问”。不单独重跑这 24 题。
+
+## 可放进 midway 的英文段落
+
+We evaluated an unfine-tuned Qwen2.5-7B-Instruct generator on all 1,005 QASPER development questions. The model, prompt, bfloat16 precision, greedy decoding, and 128-token output limit were fixed. Answer F1 was 13.98 with no paper evidence, 43.28 with a text prefix of at most 16,384 evidence tokens, 40.05 with the human-supervised selector, and 31.73 with BM25. Both selectors used their top three passages in document order. Evidence F1 was 35.33 and 17.44 respectively. The utility selector has not been run, so these results do not compare human evidence with generator utility.
+
+The 16k condition is a text prefix, not a guarantee that every paper fits: evidence was truncated for 15 questions, and the longest prompt had 16,515 tokens. Full text exceeded the human selector by 3.22 Answer F1, with a paper-cluster bootstrap interval of [1.31, 5.15]. That does not support a claim that selection matches full text within about one point, because the two conditions do not have the same evidence budget. The human-versus-BM25 gap of 8.32 is specific to k=3. The published LED dev/test Answer F1 numbers, 28.0/33.6, are citations; reproducing LED is a separate task. We keep every question in the scores, including 24 full-text outputs that reached the 128-token limit.
+
+交给 B 的 pilot 步骤见 [PROMPT_FOR_B.md](PROMPT_FOR_B.md)。11/20 前 B 只跑 100 题；全量 utility 等 11/23 前确认冻结这一版未微调模型之后再开始。
 
 ## 环境
 
