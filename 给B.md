@@ -1,18 +1,23 @@
-# 给 Rody：现在需要你做的事
+# 给 Rody：生成器已经冻结，可以开始全量 utility
 
-生成器要改成 QLoRA，所以请先不要跑全量 utility。之前 100 题 pilot 的分数也不能再用来训练 selector。等 C 把适配器路径发给你之后，再开始全量打分。
+生成器不再微调。就用现在这版未微调的 Qwen2.5-7B-Instruct。
 
-不需要再跑一份训练集 BM25。已提交的 midway 里，BM25 只是 development 上的评测条件，用的就是你已经交过的 `selections_bm25_dev.jsonl`。那份文件继续有效。之前说训练证据有三种、其中一种是 BM25 前 3 段，那是 proposal 里的写法，提交稿没有这条。
+- 模型：`Qwen/Qwen2.5-7B-Instruct`
+- revision：`a09a35458c702b33eeacc393d103063234e8bc28`
+- 精度：bfloat16
+- 提示词：`c-draft-v1`，调用 `c_prompt.messages_for`
+- 不要加载适配器。你现在的 `score_utility.py` 只加载基座，这正是要的模型
 
-`lanf` 上的 `candidates_train.jsonl` 和 `questions_train.jsonl` 先不用取。
+100 题 pilot 用的就是这个模型和这份提示词，所以那些分数不用作废。它们仍然只是训练题上的打分检查，不是 development 的 Answer-F1。全量请用新的输出路径，不要覆盖 pilot 的文件。
 
-## 现在不要做
+## 请现在做
 
-- 不要跑 `selections_bm25_train.jsonl`。
-- 不要开始全量 utility，也不要用这 100 题 pilot 训练 utility selector。
-- 不要改 `c_prompt.py` 里的提示词。
-- 适配器还没有。等 C 发你基座 revision、适配器目录，以及 `score_utility.py` 要怎么加载适配器。你现在的脚本只加载基座，直接打分会打到旧模型上。
+用这个冻结模型给全部合格训练题打 utility，再训练 utility selector，交出 development 的选择文件 `selections_utility_dev.jsonl`。
 
-## 适配器给你之后
+不需要训练集 BM25。评测继续用你已经交过的 `selections_bm25_dev.jsonl`。
 
-用这个适配器做全量 utility，再训练 utility selector，交出 `selections_utility_dev.jsonl`。在那之前不需要新的 BM25 文件。
+## 不要做
+
+- 不要改提示词。
+- 不要改模型或 revision。
+- 不要等适配器。没有适配器。
