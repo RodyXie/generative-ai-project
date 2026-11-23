@@ -15,7 +15,7 @@
 
 完整方法、数据核验、分组成绩、置信区间、输出上限及老师反馈回应见 [baseline报告](reports/C_BASELINE_RESULTS.md)。[成绩CSV](reports/baseline_dev.csv) 与 [95项可靠性核验](reports/audit.json) 已保留。
 
-真实AWS A10G最长3题显存试跑通过，PyTorch分配峰值17.28GiB；官方7B小样本和四组全量dev均已完成。实例已确认Stopped，磁盘仍保留。没有访问test，没有执行微调/OCR/utility训练，没有新增k敏感性推理。
+真实AWS A10G最长3题显存试跑通过，PyTorch分配峰值17.28GiB；官方7B小样本和四组全量dev均已完成。上面四行是 midway 的未微调表。QLoRA 适配器和它的 development 重跑在 `outputs/c/qlora-dev/`，不写进这四行。没有访问 test，没有 OCR，没有 utility 训练，没有 k=1 或 k=5。
 
 ## Midway（11/20）可以写的结论
 
