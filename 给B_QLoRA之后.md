@@ -4,6 +4,15 @@
 
 C 的适配器已经训完，development 上的 question-only、full16k、full4k、bm25、human 也已经用它重跑。生成器从现在起不再改：不改适配器、不改提示词、不改解码。
 
+## 先从 `lanf` 取出适配器和提示词
+
+你现在的 `rody/bm25` 上没有这两样。`score_utility.py` 继续用你分支上的那份，只改下面的加载。在仓库根目录执行：
+
+```bash
+git fetch origin
+git checkout origin/lanf -- code/c_prompt.py outputs/c/qlora-train-3
+```
+
 ## 用哪一个模型
 
 - 基座：`Qwen/Qwen2.5-7B-Instruct`
@@ -49,7 +58,7 @@ C 的适配器已经训完，development 上的 question-only、full16k、full4k
 
 ## 全量打分
 
-在能同时导入这份 `c_prompt.py` 和 `score_utility.py` 的目录里跑。`--sample 0` 才是全部合格训练题。不要写 `--targets-output`，先只存 raw。
+在仓库根目录跑，适配器路径是相对这层目录的。`--sample 0` 才是全部合格训练题。不要写 `--targets-output`，先只存 raw。
 
 ```bash
 PYTHONPATH=code python code/score_utility.py \
