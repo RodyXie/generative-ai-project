@@ -112,7 +112,7 @@ def execute(args):
     prepared = []
     qmap = {q['question_id']: q for q in all_questions}
     for q in questions:
-        item = build_input(q, papers[q['paper_id']], args.condition, tokenizer, selections.get(q['question_id']))
+        item = build_input(q, papers[q['paper_id']], args.condition, tokenizer, selections.get(q['question_id']), k=getattr(args, 'k', 3))
         item['has_float_evidence'] = q['has_float_evidence']
         item['prompt_tokens'] = len(tokenizer.apply_chat_template(
             item['messages'], tokenize=True, add_generation_prompt=True, return_dict=False))
@@ -155,6 +155,15 @@ def execute(args):
                   'environment': environment,
                   'data_sha256': {p.name: file_hash(p) for p in data_paths},
                   'code_sha256': {name: file_hash(Path(__file__).with_name(name)) for name in source_names}}
+    if getattr(args, 'k', 3) != 3:
+        comparison['retrieval_k'] = args.k
+    adapter = getattr(args, 'adapter', None)
+    if adapter:
+        adapter_files = sorted(path for path in Path(adapter).rglob('*') if path.is_file())
+        if not adapter_files:
+            raise ValueError('Adapter directory is empty.')
+        comparison['adapter'] = str(adapter)
+        comparison['adapter_sha256'] = {path.name: file_hash(path) for path in adapter_files}
     contract = {'comparison': comparison, 'condition': args.condition, 'prepared_sha256': digest(prepared),
                 'ordered_question_ids': [p['question_id'] for p in prepared],
                 'selection_sha256': file_hash(args.selections) if args.selections else None,
@@ -224,11 +233,15 @@ def execute(args):
             try:
                 with load_phase:
                     model = load_model(torch, AutoModelForCausalLM, args, device)
+                    if getattr(args, 'adapter', None):
+                        from peft import PeftModel
+                        model = PeftModel.from_pretrained(model, args.adapter)
                     synchronize()
             finally:
                 attempt['phases'].append(load_phase.report)
                 save()
-            resolved_revision = getattr(model.config, '_commit_hash', None)
+            base_model = model.get_base_model() if getattr(args, 'adapter', None) else model
+            resolved_revision = getattr(base_model.config, '_commit_hash', None)
             if args.revision and resolved_revision and resolved_revision != args.revision:
                 raise ValueError('Loaded model revision differs from pinned revision.')
             manifest['model_revision'] = resolved_revision
@@ -311,6 +324,8 @@ def main():
     parser.add_argument('--seed', type=int)
     parser.add_argument('--prepare-only', action='store_true')
     parser.add_argument('--local-files-only', action='store_true')
+    parser.add_argument('--adapter', type=Path)
+    parser.add_argument('--k', type=int, choices=(1, 3, 5), default=3)
     parser.add_argument('--resume', action='store_true')
     args = parser.parse_args()
     if args.limit is not None and args.limit <= 0:
@@ -319,6 +334,8 @@ def main():
         parser.error('Do not combine a fixed pilot list with --limit.')
     if (args.condition in ('bm25', 'human', 'utility')) != bool(args.selections):
         parser.error('--selections is required only for bm25/human/utility.')
+    if args.k != 3 and args.condition not in ('bm25', 'human', 'utility'):
+        parser.error('--k applies only to bm25, human, and utility.')
     if args.out_dir.exists() and not args.resume:
         parser.error('Output directory exists. Use --resume for the exact same run, or choose a fresh directory.')
 

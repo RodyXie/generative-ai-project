@@ -1,0 +1,4 @@
+# Extra packages for code/c_qlora_sft.py. Install into the existing CUDA
+# environment. Do not reinstall torch or CUDA.
+peft==0.22.0
+bitsandbytes==0.50.2

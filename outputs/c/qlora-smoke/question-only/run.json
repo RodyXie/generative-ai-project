@@ -1,0 +1,174 @@
+{
+  "schema_version": 2,
+  "status": "complete",
+  "created_at_utc": "2026-11-23T02:08:13.172305+00:00",
+  "split": "dev",
+  "condition": "question-only",
+  "num_questions": 3,
+  "is_subset": true,
+  "draft_config": {},
+  "prompt_version": "c-draft-v1",
+  "resume_contract": {
+    "comparison": {
+      "model": "Qwen/Qwen2.5-7B-Instruct",
+      "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "local_model_files": null,
+      "dtype": "bfloat16",
+      "tokenizer": {
+        "class": "Qwen2Tokenizer",
+        "backend_sha256": "d45a2f780107c285e830ea2645d4c7e5e1e03bb6fd975d35487f1a3b1197ad7d",
+        "chat_template_sha256": "2e2d2512cfe46af53dc1eed45368ecaab26ac4461c480e6b69fe571cf0ceaa75",
+        "special_tokens_sha256": "edcb2fc2acbbe77f858a9c4fe51295ffdb84711efba5703ec5906b3d67282569",
+        "padding_side": "right",
+        "truncation_side": "right",
+        "eos_token_id": 151645,
+        "pad_token_id": 151643
+      },
+      "prompt_sha256": "f2df78c04d878e9be7f319766a29f312a44845ddce9d1cf75a8aab5980ea4d17",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "max_new_tokens": 128,
+        "seed": 42
+      },
+      "environment": {
+        "python": "3.13.18",
+        "torch": "2.11.0+cu130",
+        "transformers": "5.10.4",
+        "tokenizers": "0.22.2",
+        "accelerate": "1.15.0",
+        "cuda": "13.0",
+        "device": "cuda",
+        "gpu_name": "NVIDIA A10G",
+        "platform": "Linux-7.0.0-1014-aws-x86_64-with-glibc2.39"
+      },
+      "data_sha256": {
+        "candidates_dev.jsonl": "7a5420f6cd1eaec1b0587696290d8210725733ea4385aa86790661f2ee53f6f7",
+        "questions_dev.jsonl": "ce4538f24335bd566e3a318ff83f6489a155311b63841fb88e5f6a4ae57f5917",
+        "qasper-dev-v0.3.json": "2ae7ee62a65b1c4225791c70de80c2aad4e8998cf1fd4f09a53103db4f21af93"
+      },
+      "code_sha256": {
+        "c_generate.py": "bc2c93beda7780f4f28bd2d98d2223ea6d24898a07541829789010abd6ddc97d",
+        "c_runtime.py": "520a584c872cbe6015c451c1beead8440a410dda59a362def83aa772224071a2",
+        "c_preflight.py": "f80c3c0b99f799cc52d7f084c84a8ff607038fc70e41be78b6571cecb4b10804",
+        "c_prompt.py": "5921ad9331e1351298cb9a78224d06b4924d8bbc4fe89522fd1ee5cdea3651ae",
+        "common.py": "49ec59a948a06a7af3815ebd4e11f39dbf104024cd0996c516caf402707176be"
+      },
+      "adapter": "outputs/c/qlora-train-3/adapter",
+      "adapter_sha256": {
+        "README.md": "b77f7e75a93898d3f1ac438f612b5b9c652df9badddbe13adbc3d446a5a17f26",
+        "adapter_config.json": "3aabd12395923726912cbb124725b0254d3dbc8e171d7a42dada5d4231528ac6",
+        "adapter_model.safetensors": "a1f71e188effd0e211226f232c1a7dc7b6eb6bb960bb028a6be0d2f593048715",
+        "chat_template.jinja": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+        "tokenizer.json": "3fd169731d2cbde95e10bf356d66d5997fd885dd8dbb6fb4684da3f23b2585d8",
+        "tokenizer_config.json": "c4f4c62b741ab2940841480f9942f378d7d3878d47c2babb862af7381c59b952"
+      }
+    },
+    "condition": "question-only",
+    "prepared_sha256": "dfc7d2182b386bf2dca6f33c30d38ed767dc3d69e5a5787fe4caaa36e53a6b14",
+    "ordered_question_ids": [
+      "b6f15fb6279b82e34a5bf4828b7b5ddabfdf1d54",
+      "5eda469a8a77f028d0c5f1acd296111085614537",
+      "1f085b9bb7bfd0d6c8cba1a9d73f08fcf2da7590"
+    ],
+    "selection_sha256": null,
+    "pilot_sha256": "26bf54a15a40caac2a2671e053f09e52f9dae415e5bdb7a2f757ee7b1a4bc0ff",
+    "config_sha256": null
+  },
+  "comparison_signature": {
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "local_model_files": null,
+    "dtype": "bfloat16",
+    "tokenizer": {
+      "class": "Qwen2Tokenizer",
+      "backend_sha256": "d45a2f780107c285e830ea2645d4c7e5e1e03bb6fd975d35487f1a3b1197ad7d",
+      "chat_template_sha256": "2e2d2512cfe46af53dc1eed45368ecaab26ac4461c480e6b69fe571cf0ceaa75",
+      "special_tokens_sha256": "edcb2fc2acbbe77f858a9c4fe51295ffdb84711efba5703ec5906b3d67282569",
+      "padding_side": "right",
+      "truncation_side": "right",
+      "eos_token_id": 151645,
+      "pad_token_id": 151643
+    },
+    "prompt_sha256": "f2df78c04d878e9be7f319766a29f312a44845ddce9d1cf75a8aab5980ea4d17",
+    "generation": {
+      "do_sample": false,
+      "num_beams": 1,
+      "max_new_tokens": 128,
+      "seed": 42
+    },
+    "environment": {
+      "python": "3.13.18",
+      "torch": "2.11.0+cu130",
+      "transformers": "5.10.4",
+      "tokenizers": "0.22.2",
+      "accelerate": "1.15.0",
+      "cuda": "13.0",
+      "device": "cuda",
+      "gpu_name": "NVIDIA A10G",
+      "platform": "Linux-7.0.0-1014-aws-x86_64-with-glibc2.39"
+    },
+    "data_sha256": {
+      "candidates_dev.jsonl": "7a5420f6cd1eaec1b0587696290d8210725733ea4385aa86790661f2ee53f6f7",
+      "questions_dev.jsonl": "ce4538f24335bd566e3a318ff83f6489a155311b63841fb88e5f6a4ae57f5917",
+      "qasper-dev-v0.3.json": "2ae7ee62a65b1c4225791c70de80c2aad4e8998cf1fd4f09a53103db4f21af93"
+    },
+    "code_sha256": {
+      "c_generate.py": "bc2c93beda7780f4f28bd2d98d2223ea6d24898a07541829789010abd6ddc97d",
+      "c_runtime.py": "520a584c872cbe6015c451c1beead8440a410dda59a362def83aa772224071a2",
+      "c_preflight.py": "f80c3c0b99f799cc52d7f084c84a8ff607038fc70e41be78b6571cecb4b10804",
+      "c_prompt.py": "5921ad9331e1351298cb9a78224d06b4924d8bbc4fe89522fd1ee5cdea3651ae",
+      "common.py": "49ec59a948a06a7af3815ebd4e11f39dbf104024cd0996c516caf402707176be"
+    },
+    "adapter": "outputs/c/qlora-train-3/adapter",
+    "adapter_sha256": {
+      "README.md": "b77f7e75a93898d3f1ac438f612b5b9c652df9badddbe13adbc3d446a5a17f26",
+      "adapter_config.json": "3aabd12395923726912cbb124725b0254d3dbc8e171d7a42dada5d4231528ac6",
+      "adapter_model.safetensors": "a1f71e188effd0e211226f232c1a7dc7b6eb6bb960bb028a6be0d2f593048715",
+      "chat_template.jinja": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+      "tokenizer.json": "3fd169731d2cbde95e10bf356d66d5997fd885dd8dbb6fb4684da3f23b2585d8",
+      "tokenizer_config.json": "c4f4c62b741ab2940841480f9942f378d7d3878d47c2babb862af7381c59b952"
+    }
+  },
+  "inputs_file_sha256": "400de0db84b9fbbfe61946d8b9d8785ddd6337233c9ee7456f5a9ed4a01b88f0",
+  "gold_subset_file_sha256": "697368176e4cfc67ce015ed9a4a79d20b60c3e3ab57fcbb7fe9ba51a9c4cc9e8",
+  "evidence_budget_scope": "evidence only; excludes question, instructions, chat template and output",
+  "attempts": [
+    {
+      "started_at_utc": "2026-11-23T02:08:13.179442+00:00",
+      "resumed_from_questions": 0,
+      "repaired_uncommitted_bytes": 0,
+      "phases": [
+        {
+          "phase": "model_loading",
+          "cpu_peak_rss_sampled_bytes": 14890074112,
+          "rss_sampling_seconds": 0.02,
+          "wall_seconds": 117.57513825599744,
+          "status": "complete",
+          "peak_allocated_bytes": 15311974400,
+          "peak_reserved_bytes": 15328083968
+        },
+        {
+          "phase": "generation",
+          "cpu_peak_rss_sampled_bytes": 1719148544,
+          "rss_sampling_seconds": 0.02,
+          "wall_seconds": 7.84829168899887,
+          "status": "complete",
+          "peak_allocated_bytes": 15306203136,
+          "peak_reserved_bytes": 15349055488
+        }
+      ],
+      "status": "complete",
+      "ended_at_utc": "2026-11-23T02:10:18.740414+00:00"
+    }
+  ],
+  "gpu_total_memory_bytes": 23686938624,
+  "model_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "context_limit": 32768,
+  "completed_questions": 3,
+  "generation_wall_seconds": 7.84829168899887,
+  "model_load_seconds": 117.57513825599744,
+  "successful_inference_seconds": 7.771191885993176,
+  "peak_allocated_bytes": 15311974400,
+  "peak_reserved_bytes": 15349055488
+}

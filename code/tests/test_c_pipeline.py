@@ -8,7 +8,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from c_evaluate import evaluate_predictions
-from c_prompt import build_input, normalize_answer
+from c_prompt import PROMPT_SHA256, build_input, normalize_answer
 from c_runtime import commit_record, file_hash
 
 
@@ -152,6 +152,29 @@ class InputTests(unittest.TestCase):
                            ('ranked_ids', ['p::p0', 'p::p1', 'bad-id'])]:
             with self.assertRaises(ValueError):
                 build_input(self.q, self.paper, 'human', self.tok, dict(self.selection, **{key: value}))
+
+    def test_retrieval_k_slices_rank_without_changing_the_prompt(self):
+        self.assertEqual(PROMPT_SHA256, 'f2df78c04d878e9be7f319766a29f312a44845ddce9d1cf75a8aab5980ea4d17')
+        default = build_input(self.q, self.paper, 'human', self.tok, self.selection)
+        self.assertNotIn('retrieval_k', default)
+        one = build_input(self.q, self.paper, 'human', self.tok, self.selection, k=1)
+        self.assertEqual(one['candidate_ids'], ['p::c0'])
+        self.assertEqual(one['retrieval_k'], 1)
+        extra = []
+        for index in range(4):
+            extra.append({'id': f'p::x{index}', 'type': 'paragraph', 'order': 10 + index,
+                          'section': 'More', 'text': f'extra {index}', 'eval_string': f'extra {index}'})
+        paper = dict(self.paper, candidates=self.paper['candidates'] + extra)
+        ranked = self.selection['ranked_ids'] + [c['id'] for c in extra]
+        five = build_input(self.q, paper, 'bm25', self.tok, dict(self.selection, ranked_ids=ranked), k=5)
+        self.assertEqual(len(five['candidate_ids']), 5)
+        self.assertEqual(five['retrieval_k'], 5)
+        with self.assertRaises(ValueError):
+            build_input(self.q, paper, 'human', self.tok, self.selection, k=5)
+        with self.assertRaises(ValueError):
+            build_input(self.q, self.paper, 'full4k', self.tok, k=1)
+        with self.assertRaises(ValueError):
+            build_input(self.q, self.paper, 'human', self.tok, self.selection, k=2)
 
     def test_normalization_does_not_destroy_non_boolean_answers(self):
         self.assertEqual(normalize_answer(' yes.\n'), 'Yes')

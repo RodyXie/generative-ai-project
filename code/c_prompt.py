@@ -47,9 +47,13 @@ def ordered_candidates(ids, candidates):
     return sorted((lookup[cid] for cid in ids), key=lambda c: (c['type'] == 'caption', c['order']))
 
 
-def build_input(question, paper, condition, tokenizer, selection=None):
+def build_input(question, paper, condition, tokenizer, selection=None, k=3):
     if condition not in CONDITIONS:
         raise ValueError(f'Unknown condition: {condition}')
+    if k not in (1, 3, 5):
+        raise ValueError('k must be 1, 3, or 5.')
+    if k != 3 and condition not in ('bm25', 'human', 'utility'):
+        raise ValueError('k applies only to bm25, human, and utility.')
     candidates = paper['candidates']
     used, evidence, before, budget = [], '', 0, None
     if condition.startswith('full'):
@@ -73,17 +77,20 @@ def build_input(question, paper, condition, tokenizer, selection=None):
             ranked = selection['ranked_ids']
             if len(ranked) != len(set(ranked)):
                 raise ValueError('Repeated ranked IDs.')
-            if len(ranked) < min(3, len(candidates)):
-                raise ValueError('Selection has fewer than top-3 candidates.')
-            selected_ids = ranked[:3]
+            if len(ranked) < min(k, len(candidates)):
+                raise ValueError(f'Selection has fewer than top-{k} candidates.')
+            selected_ids = ranked[:k]
         used = ordered_candidates(selected_ids, candidates)
         evidence = '\n\n'.join(candidate_text(c) for c in used)
         before = len(tokenizer.encode(evidence, add_special_tokens=False))
     evidence_tokens = len(tokenizer.encode(evidence, add_special_tokens=False))
-    return {'question_id': question['question_id'], 'paper_id': question['paper_id'],
-            'condition': condition, 'messages': messages_for(question['question'], evidence),
-            'candidate_ids': [c['id'] for c in used],
-            'predicted_evidence': [c['eval_string'] for c in used],
-            'evidence_tokens_before': before, 'evidence_tokens': evidence_tokens,
-            'evidence_budget': budget, 'evidence_truncated': before > evidence_tokens,
-            'oracle_has_eligible_reference': bool(used) if condition == 'oracle' else None}
+    result = {'question_id': question['question_id'], 'paper_id': question['paper_id'],
+              'condition': condition, 'messages': messages_for(question['question'], evidence),
+              'candidate_ids': [c['id'] for c in used],
+              'predicted_evidence': [c['eval_string'] for c in used],
+              'evidence_tokens_before': before, 'evidence_tokens': evidence_tokens,
+              'evidence_budget': budget, 'evidence_truncated': before > evidence_tokens,
+              'oracle_has_eligible_reference': bool(used) if condition == 'oracle' else None}
+    if k != 3 and condition in ('bm25', 'human', 'utility'):
+        result['retrieval_k'] = k
+    return result

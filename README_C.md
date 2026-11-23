@@ -1,6 +1,6 @@
 # C：QASPER baseline、GPU结果与复现
 
-更新：2026-11-16（纽约时间）。Midway 使用未微调 baseline。QLoRA 不是 11/20 的交付，也不是当前交给 B 的模型。
+更新：2026-11-23（芝加哥时间）。下面四行仍是 midway 的未微调表，数字没有改。QLoRA 适配器和 development 重跑已经完成，在 `outputs/c/qlora-train-3/` 和 `outputs/c/qlora-dev/`。B 现在按 [给B_QLoRA之后.md](给B_QLoRA之后.md) 用这个适配器打全量 utility。
 
 ## 当前结果
 
@@ -46,7 +46,7 @@ We evaluated an unfine-tuned Qwen2.5-7B-Instruct generator on all 1,005 QASPER d
 
 The 16k condition is a text prefix, not a guarantee that every paper fits: evidence was truncated for 15 questions, and the longest prompt had 16,515 tokens. Full text exceeded the human selector by 3.22 Answer F1, with a paper-cluster bootstrap interval of [1.31, 5.15]. That does not support a claim that selection matches full text within about one point, because the two conditions do not have the same evidence budget. The human-versus-BM25 gap of 8.32 is specific to k=3. The published LED dev/test Answer F1 numbers, 28.0/33.6, are citations; reproducing LED is a separate task. We keep every question in the scores, including 24 full-text outputs that reached the 128-token limit.
 
-交给 B 的 pilot 步骤见 [PROMPT_FOR_B.md](PROMPT_FOR_B.md)。11/20 前 B 只跑 100 题；全量 utility 等 11/23 前确认冻结这一版未微调模型之后再开始。
+11/20 的 100 题 pilot 步骤仍留在 [PROMPT_FOR_B.md](PROMPT_FOR_B.md)，那是基座上的检查。全量 utility 改看 [给B_QLoRA之后.md](给B_QLoRA之后.md)。
 
 ## 环境
 
