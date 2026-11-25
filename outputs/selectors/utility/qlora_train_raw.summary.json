@@ -1,24 +1,24 @@
 {
   "questions": 2172,
-  "mean_gold_rank": 10.52987721691678,
-  "top3_gold_hit_rate": 0.8296500920810314,
-  "mean_seconds_per_question": 14.100836756573669,
-  "median_seconds_per_question": 1.81850510352524,
+  "mean_gold_rank": 10.532605729877217,
+  "top3_gold_hit_rate": 0.8314917127071824,
+  "mean_seconds_per_question": 1.725885438965312,
+  "median_seconds_per_question": 1.5560326275299303,
   "temperatures": {
     "0.1": {
-      "mean_entropy_nats": 0.8276866877914234,
-      "mean_top3_mass": 0.8635383213455511
+      "mean_entropy_nats": 0.827747576607009,
+      "mean_top3_mass": 0.8634741578145815
     },
     "0.3": {
-      "mean_entropy_nats": 1.7368488771228905,
-      "mean_top3_mass": 0.6716918156826943
+      "mean_entropy_nats": 1.737055865565601,
+      "mean_top3_mass": 0.6716723936236774
     },
     "1.0": {
-      "mean_entropy_nats": 3.57593617333735,
-      "mean_top3_mass": 0.245755306388847
+      "mean_entropy_nats": 3.575945191393728,
+      "mean_top3_mass": 0.2457482731223395
     }
   },
-  "estimated_full_hours": 8.50750484313278,
+  "estimated_full_hours": 1.0412842148424049,
   "device": "NVIDIA A100-SXM4-80GB",
   "model": "Qwen/Qwen2.5-7B-Instruct",
   "adapter_sha256": {
@@ -30,6 +30,6 @@
   "prompt_sha256": "f2df78c04d878e9be7f319766a29f312a44845ddce9d1cf75a8aab5980ea4d17",
   "chat_template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
   "seed": 13,
-  "dtype": "torch.float16",
-  "peak_allocated_gib": 15.242242336273193
+  "dtype": "torch.bfloat16",
+  "peak_allocated_gib": 16.250868797302246
 }

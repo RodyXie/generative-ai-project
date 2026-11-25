@@ -1,10 +1,10 @@
 {
-  "targets": "/workspace/utility_run/targets_utility_train.jsonl",
+  "targets": "/workspace/utility_run_bf16_a100/targets_utility_train.jsonl",
   "name": "utility",
   "train_split": "train",
   "predict_split": "dev",
   "data_dir": "data/processed",
-  "out_dir": "/workspace/utility_run/selectors",
+  "out_dir": "/workspace/utility_run_bf16_a100/selectors",
   "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
   "max_len": "256",
   "epochs": "2",
