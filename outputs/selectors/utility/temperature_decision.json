@@ -1,0 +1,10 @@
+{
+  "temperature": 1.0,
+  "dev_tuning": false,
+  "basis": "Fixed before this final selector training and dev evidence evaluation; retained from prior training-pilot rationale.",
+  "quantized": false,
+  "dtype": "torch.float16",
+  "train_questions": 2172,
+  "t4_questions": 376,
+  "a100_questions": 1796
+}

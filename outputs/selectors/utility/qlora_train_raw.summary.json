@@ -1,0 +1,35 @@
+{
+  "questions": 2172,
+  "mean_gold_rank": 10.52987721691678,
+  "top3_gold_hit_rate": 0.8296500920810314,
+  "mean_seconds_per_question": 14.100836756573669,
+  "median_seconds_per_question": 1.81850510352524,
+  "temperatures": {
+    "0.1": {
+      "mean_entropy_nats": 0.8276866877914234,
+      "mean_top3_mass": 0.8635383213455511
+    },
+    "0.3": {
+      "mean_entropy_nats": 1.7368488771228905,
+      "mean_top3_mass": 0.6716918156826943
+    },
+    "1.0": {
+      "mean_entropy_nats": 3.57593617333735,
+      "mean_top3_mass": 0.245755306388847
+    }
+  },
+  "estimated_full_hours": 8.50750484313278,
+  "device": "NVIDIA A100-SXM4-80GB",
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "adapter_sha256": {
+    "adapter_model.safetensors": "a1f71e188effd0e211226f232c1a7dc7b6eb6bb960bb028a6be0d2f593048715",
+    "adapter_config.json": "3aabd12395923726912cbb124725b0254d3dbc8e171d7a42dada5d4231528ac6"
+  },
+  "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "prompt_module": "c_prompt",
+  "prompt_sha256": "f2df78c04d878e9be7f319766a29f312a44845ddce9d1cf75a8aab5980ea4d17",
+  "chat_template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+  "seed": 13,
+  "dtype": "torch.float16",
+  "peak_allocated_gib": 15.242242336273193
+}

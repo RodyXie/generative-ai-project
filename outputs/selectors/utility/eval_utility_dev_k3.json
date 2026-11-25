@@ -1,0 +1,21 @@
+{
+  "selections": "selections_utility_dev.jsonl top-3",
+  "all": {
+    "n_questions": 1005,
+    "evidence_f1_all": 32.12,
+    "evidence_f1_answerable": 34.16,
+    "recall_at_k_eligible": 61.36
+  },
+  "cites_figure_or_table": {
+    "n_questions": 164,
+    "evidence_f1_all": 26.38,
+    "evidence_f1_answerable": 26.38,
+    "recall_at_k_eligible": 39.17
+  },
+  "text_only_evidence": {
+    "n_questions": 841,
+    "evidence_f1_all": 33.24,
+    "evidence_f1_answerable": 35.79,
+    "recall_at_k_eligible": 66.26
+  }
+}
