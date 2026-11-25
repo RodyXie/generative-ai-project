@@ -1,12 +1,12 @@
 # Utility selector final handoff — A100 BF16, 2026-11-25
 
-**Use this BF16 run for the final experiment. It supersedes the earlier FP16 run.** All 2,172 eligible train questions were freshly rescored on an A100-SXM4-80GB with BF16; no old FP16 rows were reused. The utility selector was retrained from the new labels, and all 1,005 dev rankings were validated. No test split was used.
+**Use this BF16 run for the final experiment.** All 2,172 eligible train questions were freshly rescored on an A100-SXM4-80GB with BF16; no old FP16 rows were reused. The utility selector was retrained from the new labels, and all 1,005 dev rankings were validated. No test split was used.
 
 ## File for Lanfang / C and Yudi
 
 `outputs/selectors/utility/selections_utility_dev.jsonl`
 
-It contains question_id, paper_id, method=utility, ranked_ids and scores, with top-10 candidates for every dev question. C should take ranked_ids[:3] and present evidence in document order with the frozen QLoRA generator. Utility Answer F1 remains pending C's generation/evaluation. Yudi can use these same final rankings for human-versus-utility analysis. Do not use the older FP16 release for final comparison.
+It contains question_id, paper_id, method=utility, ranked_ids and scores, with top-10 candidates for every dev question. C should take ranked_ids[:3] and present evidence in document order with the frozen QLoRA generator. Utility Answer F1 remains pending C's generation/evaluation. Yudi can use these same final rankings for human-versus-utility analysis.
 
 ## Validated results
 
@@ -42,7 +42,3 @@ PYTHONPATH=code python code/score_utility.py --raw-input outputs/selectors/utili
 python code/train_selector.py --targets /tmp/targets_utility_bf16_train.jsonl --name utility --out_dir /tmp/utility_bf16_reproduction
 PYTHONPATH=code python code/validate_utility.py selections /tmp/utility_bf16_reproduction/utility/selections_utility_dev.jsonl
 ```
-
-## Superseded history
-
-The earlier mixed T4/A100 FP16 run remains available in Release utility-qlora-fp16-2026-11-25 and commit 996908d62cc0216d4cdc8f3e5e3f6a1e8d17a9f1 for audit only. Its scores, model and rankings must not be substituted into this final BF16 run. Hardware/software floating-point reproducibility across different environments is not guaranteed; this run meets the documented CUDA BF16 requirement.
