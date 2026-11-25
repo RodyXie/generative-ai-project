@@ -1,0 +1,123 @@
+{
+  "run_dir": "outputs/c/full-dev",
+  "conditions": [
+    "bm25",
+    "full16k",
+    "human",
+    "question-only"
+  ],
+  "groups": {
+    "all": {
+      "n": 1005,
+      "question-only": 13.98,
+      "full16k": 43.28,
+      "bm25": 31.73,
+      "human": 40.05
+    },
+    "position: early": {
+      "n": 273,
+      "question-only": 7.48,
+      "full16k": 44.54,
+      "bm25": 33.01,
+      "human": 41.45
+    },
+    "position: middle": {
+      "n": 263,
+      "question-only": 7.23,
+      "full16k": 43.64,
+      "bm25": 30.65,
+      "human": 42.68
+    },
+    "position: late": {
+      "n": 299,
+      "question-only": 10.0,
+      "full16k": 44.38,
+      "bm25": 26.22,
+      "human": 37.34
+    },
+    "position: captions only": {
+      "n": 66,
+      "question-only": 16.67,
+      "full16k": 33.4,
+      "bm25": 27.97,
+      "human": 27.23
+    },
+    "position: no eligible evidence": {
+      "n": 104,
+      "question-only": 57.85,
+      "full16k": 42.12,
+      "bm25": 49.34,
+      "human": 45.69
+    },
+    "gold fully inside full16k": {
+      "n": 897,
+      "question-only": 8.96,
+      "full16k": 43.52,
+      "bm25": 29.81,
+      "human": 39.53
+    },
+    "gold cut by full16k": {
+      "n": 4,
+      "question-only": 0.0,
+      "full16k": 17.86,
+      "bm25": 5.0,
+      "human": 11.25
+    }
+  },
+  "contrasts": {
+    "human - bm25 | all": {
+      "diff": 8.32,
+      "ci95": [
+        6.13,
+        10.46
+      ],
+      "n_questions": 1005,
+      "n_papers": 281
+    },
+    "human - bm25 | gold fully inside full16k": {
+      "diff": 9.72,
+      "ci95": [
+        7.53,
+        11.94
+      ],
+      "n_questions": 897,
+      "n_papers": 277
+    },
+    "human - bm25 | gold cut by full16k": {
+      "diff": 6.25,
+      "ci95": [
+        0.0,
+        18.75
+      ],
+      "n_questions": 4,
+      "n_papers": 4
+    },
+    "full16k - human | all": {
+      "diff": 3.22,
+      "ci95": [
+        1.33,
+        5.13
+      ],
+      "n_questions": 1005,
+      "n_papers": 281
+    },
+    "full16k - human | gold fully inside full16k": {
+      "diff": 4.0,
+      "ci95": [
+        2.08,
+        5.88
+      ],
+      "n_questions": 897,
+      "n_papers": 277
+    },
+    "full16k - human | gold cut by full16k": {
+      "diff": 6.61,
+      "ci95": [
+        -21.07,
+        47.14
+      ],
+      "n_questions": 4,
+      "n_papers": 4
+    }
+  }
+}

@@ -1,0 +1,274 @@
+{
+  "run_dir": "outputs/c/qlora-dev",
+  "conditions": [
+    "bm25",
+    "full16k",
+    "full4k",
+    "human",
+    "question-only"
+  ],
+  "groups": {
+    "all": {
+      "n": 1005,
+      "question-only": 16.08,
+      "full4k": 44.6,
+      "full16k": 48.25,
+      "bm25": 37.96,
+      "human": 46.28
+    },
+    "position: early": {
+      "n": 273,
+      "question-only": 20.0,
+      "full4k": 49.07,
+      "full16k": 49.08,
+      "bm25": 42.15,
+      "human": 51.25
+    },
+    "position: middle": {
+      "n": 263,
+      "question-only": 14.31,
+      "full4k": 46.19,
+      "full16k": 49.02,
+      "bm25": 35.67,
+      "human": 49.24
+    },
+    "position: late": {
+      "n": 299,
+      "question-only": 15.44,
+      "full4k": 35.72,
+      "full16k": 44.99,
+      "bm25": 34.81,
+      "human": 44.37
+    },
+    "position: captions only": {
+      "n": 66,
+      "question-only": 21.88,
+      "full4k": 35.99,
+      "full16k": 40.86,
+      "bm25": 36.48,
+      "human": 36.51
+    },
+    "position: no eligible evidence": {
+      "n": 104,
+      "question-only": 8.43,
+      "full4k": 59.79,
+      "full16k": 58.21,
+      "bm25": 42.78,
+      "human": 37.48
+    },
+    "gold fully inside full4k": {
+      "n": 675,
+      "question-only": 16.38,
+      "full4k": 49.32,
+      "full16k": 49.87,
+      "bm25": 39.26,
+      "human": 50.14
+    },
+    "gold cut by full4k": {
+      "n": 226,
+      "question-only": 18.71,
+      "full4k": 23.51,
+      "full16k": 38.83,
+      "bm25": 31.87,
+      "human": 38.81
+    },
+    "gold fully inside full16k": {
+      "n": 897,
+      "question-only": 16.91,
+      "full4k": 42.98,
+      "full16k": 47.18,
+      "bm25": 37.43,
+      "human": 47.4
+    },
+    "gold cut by full16k": {
+      "n": 4,
+      "question-only": 29.62,
+      "full4k": 12.96,
+      "full16k": 30.56,
+      "bm25": 31.28,
+      "human": 24.87
+    }
+  },
+  "contrasts": {
+    "human - bm25 | all": {
+      "diff": 8.32,
+      "ci95": [
+        6.15,
+        10.49
+      ],
+      "n_questions": 1005,
+      "n_papers": 281
+    },
+    "human - bm25 | gold fully inside full4k": {
+      "diff": 10.88,
+      "ci95": [
+        8.11,
+        13.65
+      ],
+      "n_questions": 675,
+      "n_papers": 255
+    },
+    "human - bm25 | gold cut by full4k": {
+      "diff": 6.95,
+      "ci95": [
+        2.62,
+        11.3
+      ],
+      "n_questions": 226,
+      "n_papers": 127
+    },
+    "human - bm25 | gold fully inside full16k": {
+      "diff": 9.97,
+      "ci95": [
+        7.72,
+        12.23
+      ],
+      "n_questions": 897,
+      "n_papers": 277
+    },
+    "human - bm25 | gold cut by full16k": {
+      "diff": -6.41,
+      "ci95": [
+        -25.0,
+        5.77
+      ],
+      "n_questions": 4,
+      "n_papers": 4
+    },
+    "human - full4k | all": {
+      "diff": 1.69,
+      "ci95": [
+        -0.74,
+        4.13
+      ],
+      "n_questions": 1005,
+      "n_papers": 281
+    },
+    "human - full4k | gold fully inside full4k": {
+      "diff": 0.82,
+      "ci95": [
+        -1.8,
+        3.52
+      ],
+      "n_questions": 675,
+      "n_papers": 255
+    },
+    "human - full4k | gold cut by full4k": {
+      "diff": 15.3,
+      "ci95": [
+        10.6,
+        20.12
+      ],
+      "n_questions": 226,
+      "n_papers": 127
+    },
+    "human - full4k | gold fully inside full16k": {
+      "diff": 4.42,
+      "ci95": [
+        2.06,
+        6.86
+      ],
+      "n_questions": 897,
+      "n_papers": 277
+    },
+    "human - full4k | gold cut by full16k": {
+      "diff": 11.91,
+      "ci95": [
+        -2.85,
+        26.67
+      ],
+      "n_questions": 4,
+      "n_papers": 4
+    },
+    "full16k - human | all": {
+      "diff": 1.97,
+      "ci95": [
+        -0.26,
+        4.11
+      ],
+      "n_questions": 1005,
+      "n_papers": 281
+    },
+    "full16k - human | gold fully inside full4k": {
+      "diff": -0.27,
+      "ci95": [
+        -2.84,
+        2.16
+      ],
+      "n_questions": 675,
+      "n_papers": 255
+    },
+    "full16k - human | gold cut by full4k": {
+      "diff": 0.01,
+      "ci95": [
+        -4.68,
+        4.61
+      ],
+      "n_questions": 226,
+      "n_papers": 127
+    },
+    "full16k - human | gold fully inside full16k": {
+      "diff": -0.22,
+      "ci95": [
+        -2.43,
+        1.96
+      ],
+      "n_questions": 897,
+      "n_papers": 277
+    },
+    "full16k - human | gold cut by full16k": {
+      "diff": 5.68,
+      "ci95": [
+        -9.44,
+        26.5
+      ],
+      "n_questions": 4,
+      "n_papers": 4
+    },
+    "full16k - full4k | all": {
+      "diff": 3.66,
+      "ci95": [
+        2.22,
+        5.1
+      ],
+      "n_questions": 1005,
+      "n_papers": 281
+    },
+    "full16k - full4k | gold fully inside full4k": {
+      "diff": 0.56,
+      "ci95": [
+        -0.86,
+        2.0
+      ],
+      "n_questions": 675,
+      "n_papers": 255
+    },
+    "full16k - full4k | gold cut by full4k": {
+      "diff": 15.31,
+      "ci95": [
+        11.63,
+        19.26
+      ],
+      "n_questions": 226,
+      "n_papers": 127
+    },
+    "full16k - full4k | gold fully inside full16k": {
+      "diff": 4.2,
+      "ci95": [
+        2.64,
+        5.78
+      ],
+      "n_questions": 897,
+      "n_papers": 277
+    },
+    "full16k - full4k | gold cut by full16k": {
+      "diff": 17.59,
+      "ci95": [
+        3.7,
+        31.48
+      ],
+      "n_questions": 4,
+      "n_papers": 4
+    }
+  }
+}
