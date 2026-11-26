@@ -2,6 +2,10 @@
 
 **Use this BF16 run for the final experiment.** All 2,172 eligible train questions were freshly rescored on an A100-SXM4-80GB with BF16; no old FP16 rows were reused. The utility selector was retrained from the new labels, and all 1,005 dev rankings were validated. No test split was used.
 
+## Temperature follow-up — 2026-11-26
+
+Training-only comparison of tau={0.1,0.3,1.0} under the agreed minimum macro KL(human || utility) criterion selects **tau=0.3**. See `outputs/analysis/utility_temperature_train/README.md`. New targets are ready, but the selector and dev rankings below are still **tau=1.0**. Adoption of tau=0.3 requires one new selector training/export before C generates final utility answers. This was a retrospective analysis, not a selection completed before the original run.
+
 ## File for Lanfang / C and Yudi
 
 `outputs/selectors/utility/selections_utility_dev.jsonl`
