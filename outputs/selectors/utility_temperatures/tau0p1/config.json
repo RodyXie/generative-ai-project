@@ -1,0 +1,21 @@
+{
+  "targets": "/workspace/utility_three_temperatures/targets/targets_tau0p1.jsonl",
+  "name": "utility",
+  "train_split": "train",
+  "predict_split": "dev",
+  "data_dir": "data/processed",
+  "out_dir": "/workspace/utility_three_temperatures/results/tau0p1",
+  "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "max_len": "256",
+  "epochs": "2",
+  "lr": "2e-05",
+  "warmup": "0.1",
+  "grad_accum": "4",
+  "max_cands": "64",
+  "no_section": "False",
+  "save_top": "10",
+  "seed": "13",
+  "device": "auto",
+  "limit": "0",
+  "predict_limit": "0"
+}

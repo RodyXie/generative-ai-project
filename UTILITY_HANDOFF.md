@@ -2,9 +2,11 @@
 
 **Use this BF16 run for the final experiment.** All 2,172 eligible train questions were freshly rescored on an A100-SXM4-80GB with BF16; no old FP16 rows were reused. The utility selector was retrained from the new labels, and all 1,005 dev rankings were validated. No test split was used.
 
-## Temperature follow-up — 2026-11-26
+## Three-temperature follow-up — completed 2026-11-26
 
-Training-only comparison of tau={0.1,0.3,1.0} under the agreed minimum macro KL(human || utility) criterion selects **tau=0.3**. See `outputs/analysis/utility_temperature_train/README.md`. New targets are ready, but the selector and dev rankings below are still **tau=1.0**. Adoption of tau=0.3 requires one new selector training/export before C generates final utility answers. This was a retrospective analysis, not a selection completed before the original run.
+**All three temperature selectors are now complete.** Use `outputs/selectors/utility_temperatures/{tau0p1,tau0p3,tau1p0}/selections_utility_dev.jsonl` for the comparison. Dev Evidence F1@3 is 33.53 / 32.65 / 31.95 respectively. All three Answer F1 results remain pending C's generation/evaluation. Full models, tokenizers and records are in Release `utility-three-temperatures-2026-11-26`.
+
+The shared raw utility scores are the same full A100 BF16 run documented below. Training-only KL analysis suggested 0.3, but dev evidence metrics favor 0.1; these are different criteria. Report all three as a retrospective temperature comparison, without claiming a downstream QA winner. The original result directory below remains explicitly tau=1.0, not an overwritten or selected final temperature.
 
 ## File for Lanfang / C and Yudi
 

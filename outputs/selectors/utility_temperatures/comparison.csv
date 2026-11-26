@@ -1,0 +1,4 @@
+temperature,dev_questions,evidence_f1_all,evidence_f1_answerable,recall_at_3_eligible
+0.1,1005,33.53,35.66,63.94
+0.3,1005,32.65,34.73,62.71
+1.0,1005,31.95,33.98,61.07

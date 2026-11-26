@@ -25,4 +25,4 @@ This criterion optimizes human-label alignment on training data. It does not est
 
 All 6,516 per-question KL calculations were independently checked using NumPy float64; targets have complete coverage and sum to one.
 
-**The selector currently in outputs/selectors/utility was trained with tau=1.0. It has NOT yet been replaced.** To adopt tau=0.3, train the same shared selector with these new targets and unchanged hyperparameters, export and validate all 1,005 dev top-10 rankings, then hand the updated file to C. Do not label the existing tau=1.0 model/rankings as tau=0.3. C should use the chosen final version for answer generation; do not pick temperatures based on dev Answer F1.
+**Follow-up complete:** tau=0.1 and tau=0.3 selectors were subsequently trained with unchanged parameters; tau=1.0 was reused. Their rankings, training logs and independently reproduced evidence metrics are in `outputs/selectors/utility_temperatures/`. Evidence F1 favors 0.1, while this training-only KL criterion favors 0.3. Neither determines the Answer F1 winner; C's three-way generation/evaluation remains pending.
