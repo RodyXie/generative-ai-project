@@ -1,6 +1,14 @@
 # C：QASPER baseline、GPU结果与复现
 
-更新：2026-11-23（芝加哥时间）。下面四行仍是 midway 的未微调表，数字没有改。QLoRA 适配器和 development 重跑已经完成，在 `outputs/c/qlora-train-3/` 和 `outputs/c/qlora-dev/`。B 现在按 [给B_QLoRA之后.md](给B_QLoRA之后.md) 用这个适配器打全量 utility。
+## 2026-11-27 实验结果与下一步
+
+未微调 full4k 在全部 1,005 道 dev 题上的 Answer F1 为 41.32，微调后为 44.60。使用冻结适配器和人工证据的 oracle 得 53.29。oracle 的 793 题按第一条 eligible 参考答案为 extractive 或 abstractive 选取，其中两类分别有 526 和 267 题。同一子集上，human selector 得 43.15，utility selector（τ=1.0）得 41.61。以上均为百分制。两项新增实验的缺失预测数均为零，结果已取回，GPU 已停机。
+
+B 的三个 selector 在 dev 上的 Evidence F1@3 分别为 33.53（τ=0.1）、32.65（τ=0.3）和 31.95（τ=1.0）。按证据指标优先评测 τ=0.1。τ=0.1、0.3 的 Answer F1 仍待生成；τ=1.0 在全部 1,005 题上的 Answer F1 为 44.79。
+
+完整记录见 `outputs/c/full4k-unfine-tuned/`、`outputs/c/oracle-adapted-dev/` 和 `outputs/c/oracle-first-eligible-dev-ids.json`。仓库另有更严格的 746 题配置 `configs/c_oracle_subset_dev.json`，要求每条参考答案均为 extractive 或 abstractive。`scripts/run_c_followups.sh` 中的 oracle 使用该配置；引用 53.29 时使用上述 793 题清单。
+
+更新：2026-11-26（芝加哥时间）。下面四行仍是 midway 的未微调表，数字没有改。QLoRA 训练与六条件 dev 已完成；当前汇总在 `outputs/c/qlora-dev/qlora_dev_with_utility.csv`。同一适配器、k=3 下 human Answer-F1=46.28，utility=44.79，差值 human−utility=1.50，论文聚类 95% 区间 [0.24, 2.78]。主比较在 `outputs/c/qlora-dev/human_vs_utility.json`，本机官方复算在 `c_official_recheck.json`。未微调 k=1/5 四条件也已完成，位于 `outputs/c/k-unfine-tuned/`。下面历史表述仅解释原 midway baseline。
 
 ## 当前结果
 
@@ -46,7 +54,7 @@ We evaluated an unfine-tuned Qwen2.5-7B-Instruct generator on all 1,005 QASPER d
 
 The 16k condition is a text prefix, not a guarantee that every paper fits: evidence was truncated for 15 questions, and the longest prompt had 16,515 tokens. Full text exceeded the human selector by 3.22 Answer F1, with a paper-cluster bootstrap interval of [1.31, 5.15]. That does not support a claim that selection matches full text within about one point, because the two conditions do not have the same evidence budget. The human-versus-BM25 gap of 8.32 is specific to k=3. The published LED dev/test Answer F1 numbers, 28.0/33.6, are citations; reproducing LED is a separate task. We keep every question in the scores, including 24 full-text outputs that reached the 128-token limit.
 
-11/20 的 100 题 pilot 步骤仍留在 [PROMPT_FOR_B.md](PROMPT_FOR_B.md)，那是基座上的检查。全量 utility 改看 [给B_QLoRA之后.md](给B_QLoRA之后.md)。
+旧的未微调 100 题 pilot 指令已删除。最终适配器交接规格见 [给B_QLoRA之后.md](给B_QLoRA之后.md)；该交接和 C 的 utility 生成均已完成，当前结果见本文件开头。
 
 ## 环境
 

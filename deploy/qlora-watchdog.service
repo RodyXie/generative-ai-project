@@ -1,0 +1,6 @@
+[Unit]
+Description=Record QLoRA status. Does not restart training.
+[Service]
+Type=oneshot
+ExecStart=/home/ubuntu/qasper-pilot/scripts/train-watchdog.sh
+# Not installed on the instance. Copying this file does not enable it.

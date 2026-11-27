@@ -1,0 +1,11 @@
+{
+  "Answer F1": 0.35099694975497914,
+  "Answer F1 by type": {
+    "extractive": 0.3334470205602415,
+    "abstractive": 0.20228038630041784,
+    "boolean": 0.3018867924528302,
+    "none": 0.8240740740740741
+  },
+  "Evidence F1": 0.16923393632348857,
+  "Missing predictions": 0
+}

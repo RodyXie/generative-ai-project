@@ -1,0 +1,3 @@
+#!/bin/bash
+printf '%s\n' "$*" > "$FAKE_AWS_DIR/ssh-args"
+echo "ssh-ok"

@@ -1,0 +1,150 @@
+{
+  "verification": [
+    {
+      "condition": "question-only",
+      "questions": 1005,
+      "answer_f1_percent": 16.08067285203131,
+      "evidence_f1_percent": null,
+      "official_recheck_matches": true
+    },
+    {
+      "condition": "full16k",
+      "questions": 1005,
+      "answer_f1_percent": 48.252682523994814,
+      "evidence_f1_percent": null,
+      "official_recheck_matches": true
+    },
+    {
+      "condition": "full4k",
+      "questions": 1005,
+      "answer_f1_percent": 44.59709396986105,
+      "evidence_f1_percent": null,
+      "official_recheck_matches": true
+    },
+    {
+      "condition": "bm25",
+      "questions": 1005,
+      "answer_f1_percent": 37.96219773996028,
+      "evidence_f1_percent": 17.435721823781527,
+      "official_recheck_matches": true
+    },
+    {
+      "condition": "human",
+      "questions": 1005,
+      "answer_f1_percent": 46.283527317531224,
+      "evidence_f1_percent": 35.33149658522793,
+      "official_recheck_matches": true
+    },
+    {
+      "condition": "utility",
+      "questions": 1005,
+      "answer_f1_percent": 44.788416442886735,
+      "evidence_f1_percent": 31.95194413104861,
+      "official_recheck_matches": true
+    }
+  ],
+  "paired_comparison": {
+    "split": "dev",
+    "questions": 1005,
+    "papers": 281,
+    "k": 3,
+    "answer_f1_percent": {
+      "human": 46.283527317531224,
+      "utility": 44.788416442886735
+    },
+    "evidence_f1_percent": {
+      "human": 35.331496585227924,
+      "utility": 31.95194413104861
+    },
+    "bootstrap": {
+      "contrast": "utility_minus_human",
+      "resamples": 4000,
+      "seed": 20261116,
+      "rng": "Python random.Random, paired paper-cluster percentile bootstrap",
+      "ci95_f1_points": [
+        -2.77517858119538,
+        -0.2357820325295088
+      ],
+      "difference_f1_points": -1.4951108746444888
+    },
+    "generation_checks": {
+      "human": {
+        "hit_output_limit": 16,
+        "empty_answer": 0
+      },
+      "utility": {
+        "hit_output_limit": 13,
+        "empty_answer": 0
+      }
+    }
+  },
+  "fixed_groups": {
+    "cites_figure_or_table": {
+      "questions": 164,
+      "answer_f1_percent": {
+        "question-only": 18.141348566232253,
+        "full16k": 33.038836203542324,
+        "full4k": 29.126802946764734,
+        "bm25": 29.846993012452046,
+        "human": 34.678338003088925,
+        "utility": 31.80672858466879
+      }
+    },
+    "text_only_evidence": {
+      "questions": 841,
+      "answer_f1_percent": {
+        "question-only": 15.678828836420188,
+        "full16k": 51.21947300741241,
+        "full4k": 47.61389269493572,
+        "bm25": 39.544710909177105,
+        "human": 48.54660823021676,
+        "utility": 47.31992275530974
+      }
+    },
+    "extractive": {
+      "questions": 530,
+      "answer_f1_percent": {
+        "question-only": 9.987421388389514,
+        "full16k": 49.40728103665503,
+        "full4k": 43.87102916417271,
+        "bm25": 34.324575654384326,
+        "human": 49.42007443808501,
+        "utility": 48.647230752369026
+      }
+    },
+    "abstractive": {
+      "questions": 264,
+      "answer_f1_percent": {
+        "question-only": 12.204381885685626,
+        "full16k": 25.51495341340752,
+        "full4k": 22.032799404468218,
+        "bm25": 24.678679076172305,
+        "human": 27.869133643254344,
+        "utility": 25.25761787171941
+      }
+    },
+    "boolean": {
+      "questions": 116,
+      "answer_f1_percent": {
+        "question-only": 56.1128526645768,
+        "full16k": 80.17241379310344,
+        "full4k": 81.03448275862068,
+        "bm25": 72.41379310344827,
+        "human": 75.86206896551724,
+        "utility": 74.13793103448276
+      }
+    },
+    "none": {
+      "questions": 95,
+      "answer_f1_percent": {
+        "question-only": 11.965212142453804,
+        "full16k": 66.02251880050561,
+        "full4k": 66.86078884125484,
+        "bm25": 53.10328795501998,
+        "human": 43.840570738049216,
+        "utility": 41.698053770649054
+      }
+    }
+  },
+  "group_definition": "Type from first processed reference, independent of predictions; figure/table flag from fixed dev question metadata."
+}

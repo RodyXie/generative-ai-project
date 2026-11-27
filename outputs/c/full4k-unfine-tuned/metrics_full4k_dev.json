@@ -1,0 +1,24 @@
+{
+  "condition": "full4k",
+  "split": "dev",
+  "score_scale": "0-1",
+  "num_questions": 1005,
+  "official": {
+    "Answer F1": 0.4132299069060643,
+    "Answer F1 by type": {
+      "extractive": 0.42953036360496655,
+      "abstractive": 0.27340568165043055,
+      "boolean": 0.42201834862385323,
+      "none": 0.6808510638297872
+    },
+    "Evidence F1": 0.17213930348258707,
+    "Missing predictions": 0
+  },
+  "answer_type_counts": {
+    "extractive": 551,
+    "abstractive": 251,
+    "boolean": 109,
+    "none": 94
+  },
+  "per_question_matches_official": true
+}

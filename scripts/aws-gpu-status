@@ -1,0 +1,32 @@
+#!/bin/bash
+# One remote read of the QLoRA job. Does not start or stop anything.
+set -euo pipefail
+dir="$(cd "$(dirname "$0")" && pwd)"
+exec "$dir/ec2-connect.sh" bash -s <<'REMOTE'
+set -euo pipefail
+cd /home/ubuntu/qasper-pilot
+echo "host=$(hostname)"
+pid_file=outputs/c/qlora-train.pid
+if [ -f "$pid_file" ]; then
+  pid="$(cat "$pid_file")"
+  echo "pid_file=$pid"
+  ps -o pid,etime,pcpu,pmem,cmd -p "$pid" || echo "process=dead"
+else
+  echo "pid_file=missing"
+fi
+if [ -f outputs/c/qlora-train.log ]; then
+  echo "log_mtime=$(date -r outputs/c/qlora-train.log +%FT%TZ 2>/dev/null || stat -c %y outputs/c/qlora-train.log)"
+  tr '\r' '\n' < outputs/c/qlora-train.log | awk '/^[0-9]+\/4450 /{line=$0} END{print line}'
+else
+  echo "log=missing"
+fi
+if [ -f outputs/c/qlora-train/manifest.json ]; then
+  echo "manifest=present"
+  python3 -c 'import json; print(json.load(open("outputs/c/qlora-train/manifest.json")).get("rows"))'
+else
+  echo "manifest=absent"
+fi
+nvidia-smi --query-gpu=utilization.gpu,memory.used,memory.total --format=csv,noheader || true
+free -h
+df -h / /home/ubuntu | awk 'NR==1 || /\/$/'
+REMOTE

@@ -1,0 +1,46 @@
+[
+  {
+    "k": 1,
+    "condition": "bm25",
+    "questions": 1005,
+    "answer_f1_percent": 25.299903645966626,
+    "evidence_f1_percent": 15.159401405670062,
+    "missing": 0,
+    "output_limit": 1,
+    "empty": 0,
+    "official_recheck_matches": true
+  },
+  {
+    "k": 1,
+    "condition": "human",
+    "questions": 1005,
+    "answer_f1_percent": 35.93445817370267,
+    "evidence_f1_percent": 39.259047286541396,
+    "missing": 0,
+    "output_limit": 2,
+    "empty": 0,
+    "official_recheck_matches": true
+  },
+  {
+    "k": 5,
+    "condition": "bm25",
+    "questions": 1005,
+    "answer_f1_percent": 35.09969497549791,
+    "evidence_f1_percent": 16.92339363234886,
+    "missing": 0,
+    "output_limit": 13,
+    "empty": 0,
+    "official_recheck_matches": true
+  },
+  {
+    "k": 5,
+    "condition": "human",
+    "questions": 1005,
+    "answer_f1_percent": 40.398525258908975,
+    "evidence_f1_percent": 29.139620191859,
+    "missing": 0,
+    "output_limit": 15,
+    "empty": 0,
+    "official_recheck_matches": true
+  }
+]

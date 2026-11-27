@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+dir="$(cd "$(dirname "$0")" && pwd)"
+exec "$dir/ec2-connect.sh" bash -s <<'REMOTE'
+tr '\r' '\n' < /home/ubuntu/qasper-pilot/outputs/c/qlora-train.log | awk 'NF && $0 !~ /Loading weights/' | tail -n 40
+REMOTE
