@@ -1,14 +1,10 @@
 # C：QLoRA 规范与当前执行入口
 
-## 2026-11-27 实验结果与下一步
+**11-28 已验收**：τ=0.1、0.3、1.0 的 dev Answer F1 分别为 46.63、45.53、44.79。两个新增温度均为 1,005 题；表 1、表 2 和 RQ3 候选文件已更新。最终 utility 版本拟定为 τ=0.1（按 dev Answer F1 选出，待 A、B 确认，以 test 为准）。
 
-未微调 full4k 在全部 1,005 道 dev 题上的 Answer F1 为 41.32，微调后为 44.60。使用冻结适配器和人工证据的 oracle 得 53.29。oracle 的 793 题按第一条 eligible 参考答案为 extractive 或 abstractive 选取，其中两类分别有 526 和 267 题。同一子集上，human selector 得 43.15，utility selector（τ=1.0）得 41.61。以上均为百分制。两项新增实验的缺失预测数均为零，结果已取回，GPU 已停机。
+当前实验数字、三档温度状态与待办集中在 [C 的项目总览](midway之后任务总览.md)。
 
-B 的三个 selector 在 dev 上的 Evidence F1@3 分别为 33.53（τ=0.1）、32.65（τ=0.3）和 31.95（τ=1.0）。按证据指标优先评测 τ=0.1。τ=0.1、0.3 的 Answer F1 仍待生成；τ=1.0 在全部 1,005 题上的 Answer F1 为 44.79。
-
-完整记录见 `outputs/c/full4k-unfine-tuned/`、`outputs/c/oracle-adapted-dev/` 和 `outputs/c/oracle-first-eligible-dev-ids.json`。仓库另有更严格的 746 题配置 `configs/c_oracle_subset_dev.json`，要求每条参考答案均为 extractive 或 abstractive。`scripts/run_c_followups.sh` 中的 oracle 使用该配置；引用 53.29 时使用上述 793 题清单。
-
-更新：2026-11-26（芝加哥时间）。训练配方保留作复现；当前状态和分析见 `midway之后任务总览.md`。
+更新：2026-11-28（芝加哥时间）。训练配方保留作复现；当前状态和分析见 `midway之后任务总览.md`，表格见 `C_交付_2026-11-27/01_三张汇报表.md`。
 
 ## 已完成，不要重复运行
 
@@ -17,10 +13,14 @@ B 的三个 selector 在 dev 上的 Evidence F1@3 分别为 33.53（τ=0.1）、
 - utility Answer-F1=44.7884，human=46.2835；human−utility=1.4951，论文聚类 95% 区间 [0.2358, 2.7752]。utility 13 题触及输出上限。完整六条件已下载并在本机官方复算一致。
 - 未微调 k=1/5 的 human/BM25 四组已收回本地，全部 complete、1,005 题、不加载适配器，官方复算一致；不再标为“完成待确认”。
 
+- 11-27：oracle（793 题）已完成，53.29。B 的 τ=0.3/0.1 排名已用同一套冻结设置完成问答，只改选段文件、输出目录和选段哈希。输出在 `outputs/c/utility-temperatures/{tau0p3,tau0p1}`，结果已回收，并用 `C_交付_2026-11-27/scripts/verify_temperature_run.py` 独立复核（无硬失败）。
+- 11-28：`c_generate.py`、`c_evaluate.py`、`c_preflight.py`、`c_runtime.py`、`scripts/compare_utility_dev.py` 新增 `--split`（默认 dev；test 必须加 `--final-test`）。在 AWS 上验证：7 个 dev 条件（含 oracle 793）的输入与冻结运行逐字节相同，评分和配对比较输出与已存文件相同，4 组单元测试通过。冻结签名里只有这三个代码文件的哈希变了：`c_generate.py`、`c_preflight.py`、`c_runtime.py`。原代码备份在 `C_交付_2026-11-27/备份/code_before_split_2026-11-28/`。
+
 ## 现在 C 的下一步
 
-3. 将主比较、k 对照、固定类型/图表分析及输出上限限制整理到终稿，与 A/B 汇总代码。OCR 是条件性扩展，暂未运行。
-4. 不改冻结模型、prompt 或主解码；目前不打开 test。后续日期与范围见总览。
+1. 将主比较、k 对照、题型/图表分析及输出上限的限制整理到终稿，与 A/B 汇总代码。题型 F1 跨条件比较时用固定题型口径。OCR 未运行；A 建议不做，改写进 Limitations，等团队确认。
+2. held-out test：等 A、B 交来 test 排名并冻结协议后，按执行手册 6.2 跑一次（human、τ=0.1、BM25、full4k、full16k、question-only）。冻结当天写好 test 结果的核对脚本。
+3. 不改冻结模型、prompt 或主解码。test 只在冻结后打开一次。
 
 结果入口：`outputs/c/qlora-dev/qlora_dev_with_utility.csv`、`human_vs_utility.json`、`c_official_recheck.json`；旧五条件 CSV、未微调四条件和原始逐题记录保留。
 
@@ -34,7 +34,7 @@ B 的三个 selector 在 dev 上的 Evidence F1@3 分别为 33.53（τ=0.1）、
 - 配置 SHA-256：`3aabd12395923726912cbb124725b0254d3dbc8e171d7a42dada5d4231528ac6`。
 - 提示词 `c-draft-v1`，SHA-256 `f2df78c04d878e9be7f319766a29f312a44845ddce9d1cf75a8aab5980ea4d17`。
 - 训练是 4-bit QLoRA；最终 C dev 推理和 B 的最终 utility 打分是 bfloat16 基座 + 同一适配器。B 旧 FP16 结果和基座 pilot 不参与最终主比较。
-- B 的最终 temperature=1.0、非按本次 dev 调参。C 的主评测取排序前 3 段，再按文档顺序组装。
+- B 的原始主实验用 temperature=1.0，不是按 dev 调参选出的。之后 B 又用同一批 BF16 原始分数训练了 τ=0.1 和 τ=0.3 两套 selector；0.3 由训练集 KL 规则选出，这条规则是事后加入的。三档排名的 SHA 见执行手册第 6 步。C 的主评测取排序前 3 段，再组装：正文段落按原文顺序，图表标题放在正文之后（`code/c_prompt.py:47`）。选段条件不包含论文标题和摘要；full4k/full16k 会先放标题和摘要，再放同样顺序的正文。
 - 旧的未微调 pilot / 基座交接指令已删除；最终规格保留在仓库 `给B_QLoRA之后.md`，交接和生成均已完成。不要重跑历史步骤。
 
 ## 以下是已完成阶段的复现规范，不是当前待执行清单
@@ -119,6 +119,6 @@ python -m pip install peft bitsandbytes
 4. bm25，仍用原来的 dev 选择文件
 5. human，仍用 Yudi 原来的 dev 选择文件
 
-B 已于 2026-11-25 交回最终 BF16 全量 utility 和 selector，C 已于 11 月 26 日完成验收、utility 生成和主比较。下一项 oracle 仍只在 extractive / abstractive 的固定子集上；具体顺序见任务总览。
+B 已于 2026-11-25 交回最终 BF16 全量 utility 和 selector，C 已于 11 月 26 日完成验收、utility 生成和主比较。oracle 已于 11 月 27 日在 793 题的 extractive / abstractive 子集上完成（见任务总览）。
 
 k=1 和 k=5 的参数已经加在 `build_input` 上，默认仍是 top-3。不要为了微调改掉现在的主设置。敏感性对照留到第 5 步的主表跑完之后。

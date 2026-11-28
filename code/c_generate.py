@@ -1,4 +1,7 @@
-"""Pinned dev predictions and crash-safe resume. --prepare-only loads no model weights."""
+"""Pinned dev/test predictions and crash-safe resume. --prepare-only loads no model weights.
+
+The held-out test split needs --split test --final-test and is meant to run once, after the protocol is frozen.
+"""
 import argparse
 from datetime import datetime, timezone
 from importlib.metadata import version
@@ -102,9 +105,10 @@ def execute(args):
         args.dtype = 'bfloat16' if device == 'cuda' and torch.cuda.is_bf16_supported() else 'float16' if device != 'cpu' else 'float32'
     if not args.prepare_only and device == 'cuda' and args.dtype == 'bfloat16' and not torch.cuda.is_bf16_supported():
         raise ValueError('GPU does not support bfloat16; create a separate float16 config/run.')
-    papers, all_questions = load_dataset(args.data_dir)
+    split = getattr(args, 'split', 'dev')
+    papers, all_questions = load_dataset(args.data_dir, split)
     selections = load_selections(args.selections, papers, all_questions, args.condition) if args.selections else {}
-    questions = select_questions(all_questions, args.question_ids, args.data_dir / 'questions_dev.jsonl')
+    questions = select_questions(all_questions, args.question_ids, args.data_dir / f'questions_{split}.jsonl')
     if args.limit and not args.longest_first:
         questions = questions[:args.limit]
     tokenizer = AutoTokenizer.from_pretrained(args.model, revision=args.revision,
@@ -121,9 +125,9 @@ def execute(args):
         prepared.sort(key=lambda p: p['prompt_tokens'], reverse=True)
         if args.limit:
             prepared = prepared[:args.limit]
-    gold_path = args.data_dir.parent / 'raw/qasper-dev-v0.3.json'
+    gold_path = args.data_dir.parent / f'raw/qasper-{split}-v0.3.json'
     if not gold_path.exists():
-        raise ValueError('Raw dev gold must be next to processed data for coverage checks.')
+        raise ValueError(f'Raw {split} gold must be next to processed data for coverage checks.')
     raw = json.loads(gold_path.read_text())
     gold_subset = {}
     wanted = {p['question_id'] for p in prepared}
@@ -133,12 +137,12 @@ def execute(args):
             gold_subset[pid] = dict(paper, qas=qas)
     raw_ids = [q['question_id'] for p in raw.values() for q in p['qas']]
     if len(raw_ids) != len(all_questions) or set(raw_ids) != set(qmap):
-        raise ValueError('Raw and processed dev question coverage differs.')
+        raise ValueError(f'Raw and processed {split} question coverage differs.')
     for paper in gold_subset.values():
         for q in paper['qas']:
             if q['question'] != qmap[q['question_id']]['question']:
                 raise ValueError('Raw and processed question text differs.')
-    data_paths = [args.data_dir / 'candidates_dev.jsonl', args.data_dir / 'questions_dev.jsonl', gold_path]
+    data_paths = [args.data_dir / f'candidates_{split}.jsonl', args.data_dir / f'questions_{split}.jsonl', gold_path]
     source_names = ['c_generate.py', 'c_runtime.py', 'c_preflight.py', 'c_prompt.py', 'common.py']
     gpu_name = torch.cuda.get_device_name(0) if device == 'cuda' and torch.cuda.is_available() else None
     environment = {'python': platform.python_version(), 'torch': torch.__version__,
@@ -157,6 +161,8 @@ def execute(args):
                   'code_sha256': {name: file_hash(Path(__file__).with_name(name)) for name in source_names}}
     if getattr(args, 'k', 3) != 3:
         comparison['retrieval_k'] = args.k
+    if split != 'dev':
+        comparison['split'] = split
     adapter = getattr(args, 'adapter', None)
     if adapter:
         adapter_files = sorted(path for path in Path(adapter).rglob('*') if path.is_file())
@@ -179,25 +185,25 @@ def execute(args):
         if args.resume:
             manifest = json.loads(path.read_text())
             assert_contract(manifest, contract)
-            if file_hash(args.out_dir / 'inputs_dev.jsonl') != manifest['inputs_file_sha256']:
+            if file_hash(args.out_dir / f'inputs_{split}.jsonl') != manifest['inputs_file_sha256']:
                 raise ValueError('Saved prepared inputs were modified.')
-            if file_hash(args.out_dir / 'gold_subset_dev.json') != manifest['gold_subset_file_sha256']:
-                raise ValueError('Saved dev reference subset was modified.')
+            if file_hash(args.out_dir / f'gold_subset_{split}.json') != manifest['gold_subset_file_sha256']:
+                raise ValueError(f'Saved {split} reference subset was modified.')
         else:
-            write_jsonl(args.out_dir / 'inputs_dev.jsonl', prepared)
-            atomic_json(args.out_dir / 'gold_subset_dev.json', gold_subset)
+            write_jsonl(args.out_dir / f'inputs_{split}.jsonl', prepared)
+            atomic_json(args.out_dir / f'gold_subset_{split}.json', gold_subset)
             manifest = {'schema_version': 2, 'status': 'prepared', 'created_at_utc': now(),
-                        'split': 'dev', 'condition': args.condition, 'num_questions': len(prepared),
+                        'split': split, 'condition': args.condition, 'num_questions': len(prepared),
                         'is_subset': len(prepared) < len(all_questions), 'draft_config': config,
                         'prompt_version': PROMPT_VERSION, 'resume_contract': contract,
                         'comparison_signature': comparison,
-                        'inputs_file_sha256': file_hash(args.out_dir / 'inputs_dev.jsonl'),
-                        'gold_subset_file_sha256': file_hash(args.out_dir / 'gold_subset_dev.json'),
+                        'inputs_file_sha256': file_hash(args.out_dir / f'inputs_{split}.jsonl'),
+                        'gold_subset_file_sha256': file_hash(args.out_dir / f'gold_subset_{split}.json'),
                         'evidence_budget_scope': 'evidence only; excludes question, instructions, chat template and output',
                         'attempts': []}
             atomic_json(path, manifest)
-        records, repaired_bytes = recover_journal(args.out_dir / 'records_dev.jsonl', prepared)
-        export_records(args.out_dir, args.condition, records)
+        records, repaired_bytes = recover_journal(args.out_dir / f'records_{split}.jsonl', prepared)
+        export_records(args.out_dir, args.condition, records, split)
         if args.prepare_only:
             print(json.dumps({'status': manifest['status'], 'questions': len(prepared),
                               'completed': len(records), 'max_prompt_tokens': max(p['prompt_tokens'] for p in prepared)}))
@@ -257,7 +263,7 @@ def execute(args):
             eos = set(eos if isinstance(eos, list) else [eos])
             generation_phase = PhaseMonitor(torch, device, 'generation')
             try:
-                with generation_phase, (args.out_dir / 'records_dev.jsonl').open('a') as journal:
+                with generation_phase, (args.out_dir / f'records_{split}.jsonl').open('a') as journal:
                     for item in prepared[len(records):]:
                         set_seed((args.seed + int(digest(item['question_id'])[:8], 16)) % 2**32)
                         inputs = tokenizer.apply_chat_template(item['messages'], tokenize=True,
@@ -301,7 +307,7 @@ def execute(args):
         finally:
             attempt['ended_at_utc'] = now()
             manifest['completed_questions'] = len(records)
-            export_records(args.out_dir, args.condition, records)
+            export_records(args.out_dir, args.condition, records, split)
             update_usage(manifest, records, device)
             save()
 
@@ -327,7 +333,17 @@ def main():
     parser.add_argument('--adapter', type=Path)
     parser.add_argument('--k', type=int, choices=(1, 3, 5), default=3)
     parser.add_argument('--resume', action='store_true')
+    parser.add_argument('--split', choices=('dev', 'test'), default='dev')
+    parser.add_argument('--final-test', action='store_true',
+                        help='Required with --split test: confirms the protocol is frozen and this is the single test run.')
     args = parser.parse_args()
+    if args.split == 'test':
+        if not args.final_test:
+            parser.error('--split test requires --final-test (run only after the protocol is frozen).')
+        if args.question_ids or args.limit or args.longest_first:
+            parser.error('The test run covers every question; --question-ids/--limit/--longest-first are refused.')
+    elif args.final_test:
+        parser.error('--final-test applies only to --split test.')
     if args.limit is not None and args.limit <= 0:
         parser.error('--limit must be positive.')
     if args.question_ids and args.limit:

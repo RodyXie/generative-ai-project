@@ -1,12 +1,6 @@
 # C：QASPER baseline、GPU结果与复现
 
-## 2026-11-27 实验结果与下一步
-
-未微调 full4k 在全部 1,005 道 dev 题上的 Answer F1 为 41.32，微调后为 44.60。使用冻结适配器和人工证据的 oracle 得 53.29。oracle 的 793 题按第一条 eligible 参考答案为 extractive 或 abstractive 选取，其中两类分别有 526 和 267 题。同一子集上，human selector 得 43.15，utility selector（τ=1.0）得 41.61。以上均为百分制。两项新增实验的缺失预测数均为零，结果已取回，GPU 已停机。
-
-B 的三个 selector 在 dev 上的 Evidence F1@3 分别为 33.53（τ=0.1）、32.65（τ=0.3）和 31.95（τ=1.0）。按证据指标优先评测 τ=0.1。τ=0.1、0.3 的 Answer F1 仍待生成；τ=1.0 在全部 1,005 题上的 Answer F1 为 44.79。
-
-完整记录见 `outputs/c/full4k-unfine-tuned/`、`outputs/c/oracle-adapted-dev/` 和 `outputs/c/oracle-first-eligible-dev-ids.json`。仓库另有更严格的 746 题配置 `configs/c_oracle_subset_dev.json`，要求每条参考答案均为 extractive 或 abstractive。`scripts/run_c_followups.sh` 中的 oracle 使用该配置；引用 53.29 时使用上述 793 题清单。
+当前实验数字、三档温度状态与待办集中在 [C 的项目总览](midway/midway之后任务总览.md)。
 
 更新：2026-11-26（芝加哥时间）。下面四行仍是 midway 的未微调表，数字没有改。QLoRA 训练与六条件 dev 已完成；当前汇总在 `outputs/c/qlora-dev/qlora_dev_with_utility.csv`。同一适配器、k=3 下 human Answer-F1=46.28，utility=44.79，差值 human−utility=1.50，论文聚类 95% 区间 [0.24, 2.78]。主比较在 `outputs/c/qlora-dev/human_vs_utility.json`，本机官方复算在 `c_official_recheck.json`。未微调 k=1/5 四条件也已完成，位于 `outputs/c/k-unfine-tuned/`。下面历史表述仅解释原 midway baseline。
 
@@ -90,6 +84,8 @@ B的 `rody/bm25` 分支真实BM25文件已验证，覆盖1,005题。源码和结
 
 数据与输出默认被 `.gitignore` 排除。其他成员从官方发布包取得train/dev后可重新生成数据；selector结果需要从对应成员分支取得。首次GPU只上传明确选定train/dev、代码及选择文件，不上传test、凭证或本机环境。
 
+held-out test（2026-11-28 起）：`c_generate.py`、`c_evaluate.py`、`scripts/compare_utility_dev.py` 支持 `--split test`，必须同时加 `--final-test`，并拒绝 `--limit`、`--question-ids`、`--longest-first`、`--allow-missing`；默认仍是 dev，dev 输出与冻结版本逐字节相同。只在三人确认冻结协议后运行一次，步骤见 midway 文件夹的 `C_Agent_执行手册.md` 第 6.2 节。
+
 ## 运行顺序
 
 在已分配的GPU节点运行，先做固定32题输出检查和最长3题显存试跑，不能只测短输入：
@@ -132,8 +128,8 @@ python code/c_audit_results.py --project-root . --runs-root /path/to/full-dev \
 ## 后续工作与边界
 
 - 保留本轮128-token原始结果。全文24题、human10题、BM256题触顶，不能删题抬分；延长输出或改prompt属于新的受控实验。
-- k=3是主设置，k=1/3/5敏感性尚未实施；当前代码仍固定top-3，需要显式实现k参数及日志、验证后再跑。
-- 4k/16k是证据块token预算，不含问题/指令/chat模板/输出。候选按统一 `candidate_text` 拼接，选择先取排名前3再按文档顺序呈现；评测证据使用 `eval_string`。
+- k=3是主设置。k参数已实现，未微调human/BM25的k=1/5已完成（`outputs/c/k-unfine-tuned/`）；utility在k=1/5只有A的证据指标。
+- 4k/16k是证据块token预算，不含问题/指令/chat模板/输出。候选按统一 `candidate_text` 拼接，选择先取排名前3，正文段落按原文顺序、图表标题放在正文之后（`code/c_prompt.py`）；选段条件不含论文标题和摘要，全文条件含；评测证据使用 `eval_string`。
 - 官方类型分组可随预测匹配到的最佳reference改变；固定分组和图表题比例的分母见报告。图像、表格内容、公式占位符都是限制，caption不能代替它们。
 - 最终oracle子集/规则需与A及proposal对齐。utility独立打分忽略互补与冗余，需先明确限制再决定小规模组合实验。
 - ACCESS只有账号不等于有GPU，仍需allocation和具体资源账号；在获批GPU作业内运行，不在共享登录节点跑模型。

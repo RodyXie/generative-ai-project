@@ -7,9 +7,14 @@ from common import read_jsonl
 from c_runtime import atomic_json, file_hash
 
 
-def load_dataset(data_dir):
-    paper_rows = read_jsonl(Path(data_dir) / 'candidates_dev.jsonl')
-    questions = read_jsonl(Path(data_dir) / 'questions_dev.jsonl')
+SPLITS = ('dev', 'test')
+
+
+def load_dataset(data_dir, split='dev'):
+    if split not in SPLITS:
+        raise ValueError(f'Unknown split: {split}')
+    paper_rows = read_jsonl(Path(data_dir) / f'candidates_{split}.jsonl')
+    questions = read_jsonl(Path(data_dir) / f'questions_{split}.jsonl')
     papers = {}
     seen = set()
     for paper in paper_rows:
@@ -85,14 +90,15 @@ def main():
     parser.add_argument('--selections', type=Path)
     parser.add_argument('--method', choices=['bm25', 'human', 'utility'])
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--split', choices=SPLITS, default='dev')
     args = parser.parse_args()
     if bool(args.selections) != bool(args.method):
         parser.error('Pass --selections and --method together.')
-    papers, questions = load_dataset(args.data_dir)
-    report = {'status': 'passed', 'split': 'dev', 'papers': len(papers), 'questions': len(questions),
+    papers, questions = load_dataset(args.data_dir, args.split)
+    report = {'status': 'passed', 'split': args.split, 'papers': len(papers), 'questions': len(questions),
               'questions_with_float_evidence': sum(q['has_float_evidence'] for q in questions),
-              'candidate_sha256': file_hash(args.data_dir / 'candidates_dev.jsonl'),
-              'question_sha256': file_hash(args.data_dir / 'questions_dev.jsonl')}
+              'candidate_sha256': file_hash(args.data_dir / f'candidates_{args.split}.jsonl'),
+              'question_sha256': file_hash(args.data_dir / f'questions_{args.split}.jsonl')}
     if args.selections:
         selections = load_selections(args.selections, papers, questions, args.method)
         report['selection'] = {'method': args.method, 'questions': len(selections),

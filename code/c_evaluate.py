@@ -64,19 +64,33 @@ def main():
     parser.add_argument('--condition', required=True)
     parser.add_argument('--out-dir', type=Path, required=True)
     parser.add_argument('--allow-missing', action='store_true')
+    parser.add_argument('--split', choices=('dev', 'test'), default='dev')
+    parser.add_argument('--final-test', action='store_true',
+                        help='Required with --split test: confirms this scores the single frozen test run.')
     args = parser.parse_args()
-    if 'test' in args.gold.name.lower():
-        parser.error('This development command does not evaluate the held-out test set.')
+    gold_is_test = 'test' in args.gold.name.lower()
+    if args.split == 'dev':
+        if gold_is_test:
+            parser.error('This development command does not evaluate the held-out test set.')
+        if args.final_test:
+            parser.error('--final-test applies only to --split test.')
+    else:
+        if not args.final_test:
+            parser.error('--split test requires --final-test.')
+        if not gold_is_test:
+            parser.error('--split test must be scored against the test gold file.')
+        if args.allow_missing:
+            parser.error('--allow-missing is refused for the test run.')
     result, scores = evaluate_predictions(json.loads(args.gold.read_text()),
         read_jsonl(args.predictions), args.condition, args.allow_missing)
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    write_jsonl(args.out_dir / f'scores_{args.condition}_dev.jsonl', scores)
-    report = {'condition': args.condition, 'split': 'dev', 'score_scale': '0-1',
+    write_jsonl(args.out_dir / f'scores_{args.condition}_{args.split}.jsonl', scores)
+    report = {'condition': args.condition, 'split': args.split, 'score_scale': '0-1',
               'num_questions': len(scores), 'official': result,
               'answer_type_counts': {kind: sum(s['answer_type'] == kind for s in scores)
                                      for kind in result['Answer F1 by type']},
               'per_question_matches_official': True}
-    (args.out_dir / f'metrics_{args.condition}_dev.json').write_text(json.dumps(report, indent=2) + '\n')
+    (args.out_dir / f'metrics_{args.condition}_{args.split}.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report, indent=2))
 
 

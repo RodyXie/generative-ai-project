@@ -1,111 +1,104 @@
-# Midway 之后：当前进度与计划
+# C 的项目总览
 
-## 2026-11-27 实验结果与下一步
+**当前状态（2026-11-28）**
+- **dev 全部完成**：三档 utility 的 dev Answer F1 为 τ=0.1 46.63、τ=0.3 45.53、τ=1.0 44.79，都已独立复核（1,005 题，冻结身份一致，官方评分复算一致）。
+- **最终 utility 版本拟定为 τ=0.1**：按 dev Answer F1 选出，需要 A、B 确认；human 与 τ=0.1 的最终比较以冻结后的一次 test 为准。
+- **test 准备**：C 的代码已支持 `--split test --final-test`，并在 AWS 上验证过 dev 结果不受影响。A 的 test 候选段和 human 排名、B 的 τ=0.1 和 BM25 排名**都还没开始**。test 还没有运行，test 数据也没有打开过。
+- AWS 实例已停机。
 
-未微调 full4k 在全部 1,005 道 dev 题上的 Answer F1 为 41.32，微调后为 44.60。使用冻结适配器和人工证据的 oracle 得 53.29。oracle 的 793 题按第一条 eligible 参考答案为 extractive 或 abstractive 选取，其中两类分别有 526 和 267 题。同一子集上，human selector 得 43.15，utility selector（τ=1.0）得 41.61。以上均为百分制。两项新增实验的缺失预测数均为零，结果已取回，GPU 已停机。
+你负责让同一个 Qwen 读取不同证据、生成答案，再用官方脚本评分。A 提供人工监督的选段器和分组分析，B 提供 BM25、utility 选段器和三套温度排名。
 
-B 的三个 selector 在 dev 上的 Evidence F1@3 分别为 33.53（τ=0.1）、32.65（τ=0.3）和 31.95（τ=1.0）。按证据指标优先评测 τ=0.1。τ=0.1、0.3 的 Answer F1 仍待生成；τ=1.0 在全部 1,005 题上的 Answer F1 为 44.79。
+## 写汇报时打开哪些文件
 
-完整记录见 `outputs/c/full4k-unfine-tuned/`、`outputs/c/oracle-adapted-dev/` 和 `outputs/c/oracle-first-eligible-dev-ids.json`。仓库另有更严格的 746 题配置 `configs/c_oracle_subset_dev.json`，要求每条参考答案均为 extractive 或 abstractive。`scripts/run_c_followups.sh` 中的 oracle 使用该配置；引用 53.29 时使用上述 793 题清单。
+- **全部表格（唯一的数字来源）**：[三张汇报表](C_交付_2026-11-27/01_三张汇报表.md)。包括主结果（含三档 τ）、4k 截断和证据位置分组、793 题 oracle 同题比较，另附未微调对照和 k 表。每张表都写明生成器、题数、指标和来源，数字都已从逐题文件复算。下文只引用关键值。
+- **代码与结论审查**：03 审查报告（本地材料），列出了哪些写法会误导、代码层面的解读限制，以及 test 之后各项结论怎么下。
+- **test 计划**：04 test 可行性评估（本地材料）。
+- **实验设置**：Qwen2.5-7B-Instruct，在 4,450 条构造的训练样本上做了 QLoRA，训练上下文只有 full4k 和人工证据两种。所有微调条件用同一个适配器，bfloat16，贪心生成，最多 128 个输出 token。选段条件只看选中的段落：正文按原文顺序，**图表标题放在正文之后**，不给论文标题和摘要；全文条件会额外看到标题和摘要。训练和推理配置见 [QLoRA 记录](QLORA_INSTRUCTION.md)，模型与训练清单见 [已上传的适配器](https://github.com/RodyXie/generative-ai-project/tree/ed9d56dcd7/outputs/c/qlora-train-3)。
+- **主表**（Answer F1，百分制，同一组 1,005 道 dev 题）：
+  - question-only 16.08
+  - full4k 44.60
+  - full16k 48.25
+  - BM25 37.96
+  - human 46.28
+  - utility：τ=0.1 46.63 / τ=0.3 45.53 / τ=1.0 44.79
 
-更新：2026-11-26（芝加哥时间）。本文件是当前执行入口；`QLORA_INSTRUCTION.md` 保留已完成的训练配方。旧给 B 的基座安排和审查文件中的“训练未完成”不再是当前指令。
+  后三种方法每题选三段。[六条件 CSV](../outputs/c/qlora-dev/qlora_dev_with_utility.csv) · [逐题答案与评分](../outputs/c/qlora-dev) · [两个新增温度](../outputs/c/utility-temperatures)
+- **未微调对照**：question-only 13.98，full4k 41.32，full16k 43.28，BM25 31.73，human 40.05。不加载适配器，不要与微调结果直接相减。[原四条件 CSV](../reports/baseline_dev.csv) · [full4k 补充评分](../outputs/c/full4k-unfine-tuned/metrics_full4k_dev.json)。逐题文件只在 GitHub `lanf:outputs/c/full-dev/`。
 
-## 当前结论
+## 三个研究问题分别讲什么
 
-**C 的 QLoRA 训练、适配器六条件 dev 评测，以及未微调 k=1/5 四条件都已完成。B 的最终 BF16 utility 交接已接入。当前 dev、k=3、同一冻结适配器下，human 的 Answer-F1 比 utility 高 1.50 分，论文聚类 95% 区间 [0.24, 2.78]。**
+### RQ1 · 什么时候选三段比读全文有用？
 
-这回答了当前配置下的 dev 主比较；不外推其他生成器、其他 k、其他 selector 随机种子或 held-out test。test 尚未运行。
+同一微调模型下，human 在全体题上比 full4k 高 1.69 分，区间包含 0。这个总体差值掩盖了两个方向相反的效应：
+- **4k 截掉了标注证据的 226 题**：human 高 15.30 分 [10.60, 20.12]。这组题多是长论文、证据靠后的题，有选择偏差，15.30 应理解为"4k 前缀在这些题上的损失"。
+- **证据完整的 675 题**：差值只有 0.82 分，不显著。
+- **证据完整在 16k 内的 897 题**：full16k − human 为 −0.22，选三段与全文打平。
+- **没有可用标注证据的 104 题**（多为不可回答）：选三段明显不如全文，human 37.48，full4k 59.79。原因之一是生成器训练时从没见过"三段证据 + 不可回答"的样本。
 
-## 已完成：未微调 baseline
+三档 utility 的分组结果规律相同，见表 2。[A 的分组与置信区间](https://github.com/RodyXie/generative-ai-project/blob/abb645569d/outputs/analysis/RQ1_分析.md)
 
-全部 1,005 道 dev 题，不加载适配器。Answer-F1（百分制）：question-only 13.98；full16k 43.28；human top-3 40.05；BM25 top-3 31.73。选择条件 Evidence-F1：human 35.33，BM25 17.44。
+**老师问为什么选三段。**
+- 训练集中，2,308 条带非空证据的可回答标注里，有 2,090 条最多引用三项（90.6%）。
+- 未微调模型下的 k=1、3、5：human 依次为 35.93、40.05、40.40；BM25 为 25.30、31.73、35.10。human − BM25 的差距从 10.63 缩小到 5.30。
+- utility 在 k=1/5 下只有证据指标，没有 Answer F1。
 
-human−BM25=8.32，原报告论文聚类 bootstrap 95% 区间 [6.03, 10.43]；full16k−human=3.22，区间 [1.31, 5.15]。这两组区间只属于未微调 k=3，不挪用到适配器表。
+**proposal 另列的"相同证据 token 预算"**：没有做到。平均证据长度为 BM25 399、human 415、utility 447–457 个 token，三档 utility 都比 human 多 8–10%。τ=1.0 证据更长却更差，τ=0.1 证据更长且略好，所以不能排除长度带来的小幅影响，要写进局限。是否另做等长实验由团队决定。[k 实验与配对区间](../outputs/c/k-unfine-tuned) · 原设计（本地材料）
 
-原始生成 `outputs/c/full-dev/` 保留不覆盖。原报告是 `reports/C_BASELINE_RESULTS.md`、`reports/baseline_dev.csv`、`reports/audit.json`。已交 midway 的 `main.tex` / `main.pdf` 保持历史口径，不追改成当时已经微调。
+### RQ2 · 人工监督和模型 utility 监督，哪一种让 Qwen 答得更好？
 
-## 已完成：QLoRA 训练与冻结
+human 是用人工标注训练出的选段器。utility 是用"加入某段后，生成器给参考答案的概率提高多少"来训练的选段器，温度 τ 控制训练标签的集中程度。
 
-- `outputs/c/qlora-train-3/manifest.json`：rows=4450，optimizer_steps=557；2026-11-22 完成，用时 22,307.68 秒（约 6.20 小时），峰值 18.40 GiB。
-- 训练数据仅 train：full4k 2,593 行、金证据 1,857 行。金证据行限 extractive / abstractive，不放 yes/no 和 unanswerable。
-- 4-bit NF4 + LoRA；r=16、alpha=32、学习率 1e-4、梯度累积 8、seed 42。证据预算 4096；manifest 的总序列上限 max_length=5120，二者不同。
-- 适配器目录：`outputs/c/qlora-train-3/adapter/`。3 题 question-only 冒烟已完成、不进表；随后 full16k bfloat16 正式推理也已跑完。
-- 基座：Qwen/Qwen2.5-7B-Instruct；revision `a09a35458c702b33eeacc393d103063234e8bc28`。
-- prompt：c-draft-v1；SHA-256 `f2df78c04d878e9be7f319766a29f312a44845ddce9d1cf75a8aab5980ea4d17`。
-- 适配器权重 SHA-256：`a1f71e188effd0e211226f232c1a7dc7b6eb6bb960bb028a6be0d2f593048715`；配置 SHA-256：`3aabd12395923726912cbb124725b0254d3dbc8e171d7a42dada5d4231528ac6`。
+**dev 上的结论随 τ 改变**（配对区间取自各目录的 `human_vs_utility.json`）：
 
-后续主表不改变模型、适配器、prompt 或解码。QLoRA 的 4-bit 是训练方式；六条件推理均为 bfloat16 基座 + 同一适配器，贪心、max_new_tokens=128、seed=42。
+| utility 版本 | Answer F1 | − human [区间] | Evidence F1 |
+|---|---:|---|---:|
+| τ=0.1（最终版本，按 dev Answer F1 选出） | 46.63 | +0.35 [−0.64, 1.35] | 33.53 |
+| τ=0.3（训练集 KL 规则选出，规则是事后加入的） | 45.53 | −0.76 [−1.90, 0.37] | 32.65 |
+| τ=1.0（原始实验） | 44.79 | −1.50 [−2.78, −0.24] | 31.95 |
+| human | 46.28 | — | 35.33 |
 
-## 已完成：适配器六条件 dev 评测
+- "human 优于 utility"只在 τ=1.0 下成立；τ≤0.3 时两者在 dev 上没有可区分的差异。τ=1.0 的差距主要来自训练标签过平。
+- τ=0.1 比 τ=1.0 高 1.84 [0.67, 3.12]，比 τ=0.3 高 1.10 [0.30, 1.95]。dev 上的两个指标（Evidence F1 和 Answer F1）都指向 0.1。
+- **选择 τ=0.1 的写法**：团队比较了三档温度，按核心指标 dev Answer F1 选出 0.1。三档 dev 结果全部报告。midway 第 71 行"no development-based model selection"必须改写。
+- **这个选法比 τ=0.3 的规则更贴合 RQ2**：τ=0.3 的规则用人工标注的分布来校准 utility，等于把人工监督掺进了 utility selector；按 Answer F1 选只看答案。
+- **限制**：human selector 没有用 dev 选过任何东西，utility 却在 dev 上从三档里挑了最好的一档，所以 τ=0.1 在 dev 上的 +0.35 偏乐观，**不能当作结论**。每个温度只有一个 seed，区间不包括训练随机性。0.1 是候选范围的最低一档，最优值可能更低，但现在不再在 dev 上加档。
+- 每段独立打 utility 分，无法测出两段合用时的互补或重复效果。生成器在训练集上用人工证据微调过，utility 标签也用这个生成器打分，可能让 utility 向 human 靠拢。
 
-每条件均为 1,005 题，缺失和空答案均为 0。Answer-F1（百分制）：
+[B 的校准依据](https://github.com/RodyXie/generative-ai-project/blob/700a8ada2a/outputs/analysis/utility_temperature_train/README.md) · [三组排名和证据分数](https://github.com/RodyXie/generative-ai-project/tree/700a8ada2a/outputs/selectors/utility_temperatures)
 
-- question-only：16.08；触顶 61 题。
-- full16k：48.25；触顶 11 题。
-- full4k：44.60；触顶 12 题。
-- BM25 top-3：37.96；Evidence-F1 17.44；触顶 10 题。
-- human top-3：46.28；Evidence-F1 35.33；触顶 16 题。
-- utility top-3：44.79；Evidence-F1 31.95；触顶 13 题。2026-11-26 14:30（芝加哥时间）完成；模型加载 117.32 秒，生成 826.15 秒，峰值分配显存约 14.51 GiB。
+**直接给标注证据的对照（human oracle）**：题集是 793 道"第一条合格参考为抽取式或生成式"的题。微调 Qwen 直接读标注证据得 53.29；同一批题上 human 得 43.15，utility 依次为 43.43（τ=0.1）、42.44（τ=0.3）、41.61（τ=1.0）。oracle 比任何 selector 都高约 10 分，远大于 human 与 utility 之间的差距，**主要瓶颈在"选对证据"**。代码里另有一套更严格的 746 题配置，53.29 对应的是 793 题清单。proposal 中另列的 utility oracle 是否交付，仍待团队明确。[oracle 结果](../outputs/c/oracle-adapted-dev) · [实际题单](../outputs/c/oracle-first-eligible-dev-ids.json)
 
-主比较：human−utility=1.4951 Answer-F1 分，281 篇论文、4,000 次配对论文重采样，seed 20261116，Python random.Random，95% 百分位区间 [0.2358, 2.7752]。机器可读文件 `human_vs_utility.json` 采用相反方向 utility−human，差值 −1.4951，区间 [−2.7752, −0.2358]；报告时不要只改差值、不改区间符号。
+### RQ3 · 两个选段器在哪里分歧，换段后答案发生了什么？
 
-当前结果支持“在这一冻结生成器和 k=3 dev 设置下，human 优于 utility”。不能写成 utility 更高，也不能把未微调 human−BM25 的区间当作这个主比较。
+**比较对象改为 human vs utility τ=0.1。** 两者总分几乎相同，问题变成：两边各在哪些题上选到了更有用的证据。
 
-结果入口：
+**A 的发现**：k=3 时，utility 与 human 平均重合 2.27 段（τ=1.0）到 2.40 段（τ=0.1）。在只有正文证据的题上两者打平；在引用图表的 164 题上，utility 很少选图表标题，Evidence F1 比 human 低 7.5，但 Answer F1 只低 1.1（τ=0.1：33.54 vs 34.68）。这说明图表标题本身对答题帮助不大。
 
-- `outputs/c/qlora-dev/qlora_dev_with_utility.csv`：当前六条件汇总。
-- `outputs/c/qlora-dev/human_vs_utility.json`：主比较与置信区间。
-- `outputs/c/qlora-dev/c_official_recheck.json`：本机独立复算和固定分组。
-- 各条件目录保留 inputs、逐题 journal、预测、trace、run.json、scores 和 metrics。
-- 原五条件的 `qlora_dev.csv` 保留，不覆盖。六条件身份、输入指纹和逐题 journal 已由 `c_summarize.py` 核验通过；六条件官方分数及主 bootstrap 在本机复算一致。
+**C 已准备的题包**：
+- A 的选段记录与 C 的逐题答案已按 question_id 全部对齐，候选表里已经有三档 τ 的答案和分数。
+- τ=0.1 下与 human 重合 ≤1 段的有 74 题：39 题答案得分不变，19 题 human 更好，16 题 utility 更好，28 题引用了图表。（之前报的 30/23/21 是小数位数不一致造成的误差，已更正。）
+- **74 题卡片已按 τ=0.1 生成**：`C_交付_2026-11-27/rq3/sheet_tau0p1_n74/`，按 Yudi 25 / Rody 25 / Lanfang 24 分配。
+- 给 B 画散点图的数据已包含 human、BM25 和三档 utility。是否发给 B 由 Lanfang 决定。
 
-## B 的最终交接：已接收并核验
+**需要三人确定**：题单（卡片已按 74 题全量生成；如果想减少工作量，可以从中分层抽 50 题）、题数和分工（原计划每人约 17 题）、是否增加"哪一段导致答案变化"一列。两边答案相同或无法判断原因的题照实记录。已有的 24 例是 baseline 输出审阅，另计。[题包与待定规则](C_交付_2026-11-27/02_RQ3标注题包与待定规则.md) · [A 的分析和逐题文件](https://github.com/RodyXie/generative-ai-project/tree/abb645569d/outputs/analysis) · 分工表（本地材料） · [已有 24 例材料](../reports/C_24_CASE_REVIEW.md)
 
-来源 `rody/bm25` 的 `e6427d3275`（2026-11-25）。A100 上全部 2,172 道合格训练题重新以 CUDA bfloat16 打分，取代旧 FP16 和未微调 100 题 pilot。selector 训练使用原训练器默认精度，不笼统称整条流程 BF16。
+## C 接下来实际要交什么
 
-- 基座、prompt 和适配器哈希与 C 一致；训练问题和候选池哈希与本地一致。
-- human / utility 的关键 selector 配置逐项相同：cross-encoder、max_len、epoch、lr、warmup、grad_accum、max_cands、section、save_top、seed、limit 和 split。
-- temperature=1.0；交接记录 dev_tuning=false，沿用事先设置，非按本次 dev 选温度。
-- `selections_utility_dev.jsonl` 覆盖 1,005 个唯一问题，无缺失、额外、重复或无效候选；scores 有限、长度匹配。1,002 题存 10 段，3 题存 7 段，均足够 top-3。
-- 选择文件 SHA-256 `9b6dba0c221462cc8654ed4bc99f433f88c58fe19d6459566f3ebfc016d59af4`。
-- B 报告的 Evidence-F1=31.95 已复算为 31.951944。Recall@3=61.07 仍是 B 的报告值，本轮没有复算 Recall。
+1. **现在能写**：起草 Generator & Experimental Setup、Baselines & Evaluation Metrics、Results & Figures。表格直接用[三张汇报表](C_交付_2026-11-27/01_三张汇报表.md)。方法部分要写明：
+   - 拼接顺序（正文按原文顺序，图表标题在后）；
+   - 全文条件多看了标题和摘要；
+   - 证据 token 没有对齐；
+   - 每个温度只有一个 seed，区间只反映题目抽样；
+   - 题型 F1 用固定题型口径；
+   - τ=0.1 是按 dev Answer F1 选出的。
 
-C 不需要再等 B，也不要求 B 复制 C 的全部生成代码。B 的选择产物与 C 的生成评分是两个环节；最终汇总分支需收齐两边。
+   midway 稿中已过时的说法，见 A 的 [从midway到final要改的地方](https://github.com/RodyXie/generative-ai-project/blob/abb645569d/从midway到final要改的地方.md)。
+2. **test（12/1 冻结，12/2 运行）**：
+   - 把 04 test 可行性评估（本地材料） 第 2 节的事项发给 A 和 B，先问 A 的 human 模型目录是否还在；
+   - 收到排名后写冻结协议；
+   - 跑推荐方案：human、τ=0.1、BM25、full4k、full16k、question-only。
+3. **现在能与 A/B 做**：确认 RQ3 题单（74 题卡片已生成），完成分到的约 24 题，把散点数据交给画图的人。OCR 方面，A 建议不做（候选池里只有图表标题，要加就得重建候选池并重跑所有 selector 和 QLoRA），改写进 Limitations，等团队确认。
+4. **团队决定**：A、B 确认 τ=0.1 为最终 utility 版本；共享 token 预算、utility oracle、746 题子集是否纳入终稿。
+5. **最后**：合并代码、图表、人工案例和 Human Work & AI Use 说明。注意：24 例触顶审阅（`reports/C_24_CASE_REVIEW.md`）的核查者是 Codex 助手，Lanfang 的人工复核还没做。写 Human Work & AI Use 时要如实说明，或者先完成人工复核。
 
-## 已完成：未微调 k=1/5 敏感性
-
-四组均为 complete、1,005 题、adapter=None；完整产物已从实例下载到本地 `outputs/c/k-unfine-tuned/`。官方复算一致，缺失和空答案均为 0。
-
-- k=1：human Answer-F1 35.9345、Evidence-F1 39.2590、触顶 2；BM25 25.2999、15.1594、触顶 1。
-- k=5：human Answer-F1 40.3985、Evidence-F1 29.1396、触顶 15；BM25 35.0997、16.9234、触顶 13。
-- human−BM25：k=1 为 10.6346，论文聚类 95% 区间 [8.5245, 12.7722]；k=5 为 5.2988，区间 [3.3388, 7.2680]。281 篇论文、4,000 次重采样，seed 20261116，Python random.Random。
-- k=3 原始差距 8.32。新增 `c_paper_bootstrap.json` 用同一新实现复算三个 k，但原报告的 NumPy 区间不替换；相同数值 seed 不代表不同随机数实现抽到相同样本。
-
-因此 human 在原基座的三个已测 k 上都高于 BM25，差距随 k 增大而缩小。不能外推适配器下 human vs utility 在所有 k 都成立，也不按这些 dev 分数事后改主设置 k=3。
-
-## 分组与质量限制
-
-固定分组独立于预测：图表标记来自 dev 元数据，题型取第一条参考答案。图表相关 164 题的 Answer-F1：human 34.68、utility 31.81、full16k 33.04；其余 841 题分别为 48.55、47.32、51.22。完整六条件、四类固定题型的数值在 `c_official_recheck.json`。
-
-图表组依然较低，但分组差距不能证明 OCR 的因果收益。OCR 仍是条件性扩展，先做错误核查和团队取舍；如开展，须统一候选池、重新形成公平对照，不能只增强 utility。当前主表保持正文 + 图表标题，并说明限制。
-
-其他限制：训练最多 4k 证据 token，full16k 是更长推理上下文；触顶题按原样计分，不单独延长重跑；未微调 24 题的助手核查不能写成成员 C 已完成人工复核。CSV 中官方题型随最佳匹配参考变化，不用于跨方法的固定类型对照。
-
-## 接下来按依赖推进
-
-3. A：证据位置/RQ1、human/utility 证据差异、图表样例分析；OCR 按上述限制条件决定。LED 当前 main.tex 只引用发表数字、不复现；旧 CHANGES 的“必做”与正文冲突，不默认新增训练。
-4. C：把已完成主比较、六条件、k 敏感性和限制写入终稿；与 A/B 汇总最终代码分支。是否增加适配器 k 敏感性应明确决定，不把原基座结果当作替代。
-5. 既有计划：12 月 1 日前完成 dev 对照与分析冻结；12 月 2–4 日为一次 test/海报窗口，开启前仍须冻结协议；12 月 5–10 日总结，12 月 10 日交终稿与代码、不交数据。目前未打开 test。
-
-## 运行与可靠性记录
-
-原 GPU 实例，us-east-1b，g5.xlarge。本轮初次容量不足，后续启动成功；当前网络直连 SSH 超时，改由 CloudShell 临时认证连通。首次模型导入找不到 cuDNN，已在虚拟环境链接服务器已有 provider NVIDIA 库目录，恢复导入；未重装或更换 torch/CUDA/PEFT，也未改变模型、prompt 或适配器。随后正式 utility 一次跑完。
-
-本次加了 90 分钟兜底关机。全部结果下载后已主动 Stop，并撤回临时 CloudShell /32 SSH 规则。AWS waiter 与 CloudShell 查询均确认最终状态为 stopped；不绑定固定公网地址、不 Terminate、不保留新收费实例。
-
-归档下载前后 SHA-256 一致：k 结果 `2968144425a86e215d51388d8bead5cbfd51755b348b71cf1c22337327ca0991`；适配器六条件 `5eca7249d2c90984e18778f63300b5062a05084aed006d6a2ffde088e5f9ee2b`。本次直接修改原文档，不创建原文备份。
-
-## GitHub 来源
-
-- C 原五条件与训练清单：https://github.com/RodyXie/generative-ai-project/tree/aff367bb5a/outputs/c
-- B 最终交接：https://github.com/RodyXie/generative-ai-project/tree/e6427d3275/outputs/selectors/utility
+查旧稿用 midway PDF（本地材料），查评分口径用 [baseline 报告](../reports/C_BASELINE_RESULTS.md)，查实现用 [生成与评测代码](../code)，在 Finder 浏览实物用 C 的材料入口（本地材料），接手步骤见 [执行手册（团队 test 交接）](C_交付_2026-11-27/06_test交接_A_B.md)。

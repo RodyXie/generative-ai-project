@@ -91,11 +91,11 @@ def commit_record(stream, row):
     os.fsync(stream.fileno())
 
 
-def export_records(directory, condition, records):
+def export_records(directory, condition, records, split='dev'):
     """Predictions and traces are derived views; the single journal is authoritative."""
     directory = Path(directory)
-    for name, key in [(f'predictions_{condition}_dev.jsonl', 'prediction'),
-                       ('generation_dev.jsonl', 'trace')]:
+    for name, key in [(f'predictions_{condition}_{split}.jsonl', 'prediction'),
+                       (f'generation_{split}.jsonl', 'trace')]:
         target = directory / name
         tmp = target.with_name(target.name + '.tmp')
         with tmp.open('w') as stream:

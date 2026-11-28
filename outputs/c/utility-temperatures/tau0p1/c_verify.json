@@ -1,0 +1,120 @@
+{
+ "tau": "0.1",
+ "dir": "outputs/c/utility-temperatures/tau0p1",
+ "selection_sha256": "ae3f4515ca3d997398ca09847a095a7a4039f3871690607e20659bbfdb919a37",
+ "answer_f1": 46.63,
+ "answer_f1_by_type": {
+  "extractive": 51.18,
+  "abstractive": 24.12,
+  "boolean": 78.57,
+  "none": 33.33
+ },
+ "evidence_f1": 33.53,
+ "hit_cap": 14,
+ "empty": 0,
+ "mean_evidence_tokens": 447,
+ "paired": {
+  "tau0.1 - human": {
+   "diff": 0.35,
+   "ci95": [
+    -0.66,
+    1.4
+   ],
+   "n_questions": 1005,
+   "n_papers": 281
+  },
+  "tau0.1 - tau1.0": {
+   "diff": 1.84,
+   "ci95": [
+    0.67,
+    3.12
+   ],
+   "n_questions": 1005,
+   "n_papers": 281
+  }
+ },
+ "oracle793": {
+  "tau": 43.43,
+  "tau0.1 - human": {
+   "diff": 0.28,
+   "ci95": [
+    -0.82,
+    1.5
+   ],
+   "n_questions": 793,
+   "n_papers": 268
+  }
+ },
+ "remote_human_vs_utility": {
+  "contrast": "utility_minus_human",
+  "resamples": 4000,
+  "seed": 20261116,
+  "rng": "Python random.Random, paired paper-cluster percentile bootstrap",
+  "ci95_f1_points": [
+   -0.6426633376645461,
+   1.352998901722054
+  ],
+  "difference_f1_points": 0.3476805469835398
+ },
+ "rq1_groups_utility": {
+  "all": 46.63,
+  "position: early": 50.11,
+  "position: middle": 50.26,
+  "position: late": 45.74,
+  "position: captions only": 35.86,
+  "position: no eligible evidence": 37.74,
+  "gold fully inside full4k": 50.29,
+  "gold cut by full4k": 39.8,
+  "gold fully inside full16k": 47.74,
+  "gold cut by full16k": 30.09
+ },
+ "rq1_utility_minus_human": {
+  "utility - human | all": {
+   "diff": 0.35,
+   "ci95": [
+    -0.64,
+    1.35
+   ],
+   "n_questions": 1005,
+   "n_papers": 281
+  },
+  "utility - human | gold fully inside full4k": {
+   "diff": 0.15,
+   "ci95": [
+    -1.02,
+    1.33
+   ],
+   "n_questions": 675,
+   "n_papers": 255
+  },
+  "utility - human | gold cut by full4k": {
+   "diff": 0.99,
+   "ci95": [
+    -1.41,
+    3.47
+   ],
+   "n_questions": 226,
+   "n_papers": 127
+  },
+  "utility - human | gold fully inside full16k": {
+   "diff": 0.34,
+   "ci95": [
+    -0.69,
+    1.43
+   ],
+   "n_questions": 897,
+   "n_papers": 277
+  },
+  "utility - human | gold cut by full16k": {
+   "diff": 5.22,
+   "ci95": [
+    -5.77,
+    21.43
+   ],
+   "n_questions": 4,
+   "n_papers": 4
+  }
+ },
+ "hard_failures": [],
+ "warnings": []
+}
