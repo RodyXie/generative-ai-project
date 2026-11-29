@@ -95,7 +95,7 @@ human 是用人工标注训练出的选段器。utility 是用"加入某段后�
    midway 稿中已过时的说法，见 A 的 [从midway到final要改的地方](https://github.com/RodyXie/generative-ai-project/blob/abb645569d/从midway到final要改的地方.md)。
 2. **test（12/1 冻结，12/2 运行）**：
    - 把 04 test 可行性评估（本地材料） 第 2 节的事项发给 A 和 B，先问 A 的 human 模型目录是否还在；
-   - 收到排名后写冻结协议；
+   - 收到排名后填好冻结协议并三人签名（草案：[06 冻结协议](C_交付_2026-11-27/06_test冻结协议_草案_2026-12-01.md)；脚本和机器读取的协议在仓库根目录 `test_freeze/`，已在 dev 上演练）；
    - 跑推荐方案：human、τ=0.1、BM25、full4k、full16k、question-only。
 3. **现在能与 A/B 做**：确认 RQ3 题单（74 题卡片已生成），完成分到的约 24 题，把散点数据交给画图的人。OCR 方面，A 建议不做（候选池里只有图表标题，要加就得重建候选池并重跑所有 selector 和 QLoRA），改写进 Limitations，等团队确认。
 4. **团队决定**：A、B 确认 τ=0.1 为最终 utility 版本；共享 token 预算、utility oracle、746 题子集是否纳入终稿。
