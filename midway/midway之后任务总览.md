@@ -42,7 +42,7 @@
 - 未微调模型下的 k=1、3、5：human 依次为 35.93、40.05、40.40；BM25 为 25.30、31.73、35.10。human − BM25 的差距从 10.63 缩小到 5.30。
 - utility 在 k=1/5 下只有证据指标，没有 Answer F1。
 
-**proposal 另列的"相同证据 token 预算"**：没有做到。平均证据长度为 BM25 399、human 415、utility 447–457 个 token，三档 utility 都比 human 多 8–10%。τ=1.0 证据更长却更差，τ=0.1 证据更长且略好，所以不能排除长度带来的小幅影响，要写进局限。是否另做等长实验由团队决定。[k 实验与配对区间](../outputs/c/k-unfine-tuned) · 原设计（本地材料）
+**proposal 另列的"相同证据 token 预算"**：没有做到。平均证据长度为 BM25 399、human 415、utility 447–457 个 token，三档 utility 都比 human 多 8–10%。11-30 已用 dev 数据检验（`01` 表 4a）：τ=0.1 在证据比 human 长的 382 题上与 human 持平（0.00），逐题 token 差与答案分差几乎不相关（Spearman −0.02），τ=1.0 无论证据长短都落后约 2.5 分。**长度不是差异的来源**，不需要另做等长实验，局限里如实写明预算没有对齐即可。[k 实验与配对区间](../outputs/c/k-unfine-tuned) · 原设计（本地材料）
 
 ### RQ2 · 人工监督和模型 utility 监督，哪一种让 Qwen 答得更好？
 
@@ -62,7 +62,9 @@ human 是用人工标注训练出的选段器。utility 是用"加入某段后�
 - **选择 τ=0.1 的写法**：团队比较了三档温度，按核心指标 dev Answer F1 选出 0.1。三档 dev 结果全部报告。midway 第 71 行"no development-based model selection"必须改写。
 - **这个选法比 τ=0.3 的规则更贴合 RQ2**：τ=0.3 的规则用人工标注的分布来校准 utility，等于把人工监督掺进了 utility selector；按 Answer F1 选只看答案。
 - **限制**：human selector 没有用 dev 选过任何东西，utility 却在 dev 上从三档里挑了最好的一档，所以 τ=0.1 在 dev 上的 +0.35 偏乐观，**不能当作结论**。每个温度只有一个 seed，区间不包括训练随机性。0.1 是候选范围的最低一档，最优值可能更低，但现在不再在 dev 上加档。
-- 每段独立打 utility 分，无法测出两段合用时的互补或重复效果。生成器在训练集上用人工证据微调过，utility 标签也用这个生成器打分，可能让 utility 向 human 靠拢。
+- 每段独立打 utility 分，无法测出两段合用时的互补或重复效果。**dev 检验**（`01` 表 4c）：在需要 2 段以上证据的 285 题上，τ=0.3 和 τ=1.0 显著落后 human（−2.0、−2.4），τ=0.1 的差距不显著（−0.50 [−2.35, 1.34]），说明独立打分有代价，但对最终版本影响有限。
+- 去掉 36 道触顶题后，所有比较的方向不变（`01` 表 4b）；τ=1.0 下 human 的优势变成边缘显著（区间上端 +0.01）。
+- 生成器在训练集上用人工证据微调过，utility 标签也用这个生成器打分，可能让 utility 向 human 靠拢；在这种偏向下 τ=0.1 仍不输 human，所以"两者相当"的结论是保守的。
 
 [B 的校准依据](https://github.com/RodyXie/generative-ai-project/blob/700a8ada2a/outputs/analysis/utility_temperature_train/README.md) · [三组排名和证据分数](https://github.com/RodyXie/generative-ai-project/tree/700a8ada2a/outputs/selectors/utility_temperatures)
 
