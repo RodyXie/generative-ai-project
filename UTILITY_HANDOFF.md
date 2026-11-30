@@ -4,15 +4,15 @@
 
 ## Three-temperature follow-up — completed 2026-11-26
 
-**All three temperature selectors are now complete.** Use `outputs/selectors/utility_temperatures/{tau0p1,tau0p3,tau1p0}/selections_utility_dev.jsonl` for the comparison. Dev Evidence F1@3 is 33.53 / 32.65 / 31.95 respectively. All three Answer F1 results remain pending C's generation/evaluation. Full models, tokenizers and records are in Release `utility-three-temperatures-2026-11-26`.
+**All three temperature selectors are complete.** Dev Evidence F1@3 is 33.53 / 32.65 / 31.95 for tau=0.1 / 0.3 / 1.0. Lanfang's dev Answer F1@3 results are 46.63 / 45.53 / 44.79. See the [temperature comparison](outputs/selectors/utility_temperatures/README.md) for paired intervals. Full models, tokenizers and records are in Release `utility-three-temperatures-2026-11-26`.
 
-The shared raw utility scores are the same full A100 BF16 run documented below. Training-only KL analysis suggested 0.3, but dev evidence metrics favor 0.1; these are different criteria. Report all three as a retrospective temperature comparison, without claiming a downstream QA winner. The original result directory below remains explicitly tau=1.0, not an overwritten or selected final temperature.
+The shared raw utility scores come from the A100 BF16 run documented below. The retrospective training-only KL rule favored tau=0.3. The team froze tau=0.1 for the held-out test after comparing dev Answer F1 across the three temperatures. See the [test ranking handoff](outputs/test_selector_handoff/TEST_SELECTOR_HANDOFF.md).
 
 ## File for Lanfang / C and Yudi
 
 `outputs/selectors/utility/selections_utility_dev.jsonl`
 
-It contains question_id, paper_id, method=utility, ranked_ids and scores, with top-10 candidates for every dev question. C should take ranked_ids[:3] and present evidence in document order with the frozen QLoRA generator. Utility Answer F1 remains pending C's generation/evaluation. Yudi can use these same final rankings for human-versus-utility analysis.
+This path contains the original tau=1.0 dev rankings, with question_id, paper_id, method=utility, ranked_ids and scores. Lanfang evaluated the first three ranked candidates per question in document order with the frozen QLoRA generator.
 
 ## Validated results
 
