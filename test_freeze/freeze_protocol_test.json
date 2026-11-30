@@ -74,8 +74,8 @@
   "source": "AllenAI qasper-test-and-evaluator-v0.3 (本机 ~/Downloads)"
  },
  "processed_sha256": {
-  "candidates_test.jsonl": null,
-  "questions_test.jsonl": null
+  "candidates_test.jsonl": "dd17ee8a331e6ea45b59c90645a832fc25ebc7cc654aa5e4936c8598cd6e57e9",
+  "questions_test.jsonl": "3003a5fab2210c8f77aedcb02c3d5e7335e66d75e8687eb90889daf55526c87c"
  },
  "train_dev_processed_sha256": {
   "candidates_train.jsonl": "46fdec4ab0092e9f858014052bb4f106f9aade0129f2372fcf3b90ed67990a8f",
@@ -86,25 +86,48 @@
  "selections": {
   "human": {
    "path": "outputs/selectors/human/selections_human_test.jsonl",
-   "sha256": null,
+   "sha256": "eecdf3979ed746f58eae876cf3fdee96ffc0676e6d5b60bc9dcd15134db5f795",
    "producer": "Yudi Guo",
-   "model": "outputs/selectors/human/model（与 dev 同一个模型；若重训须在此注明）",
-   "candidates_sha256_reported": null
+   "model": "outputs/selectors/human/model（与 dev 同一个模型，11/14 训练，未重训）",
+   "candidates_sha256_reported": "dd17ee8a331e6ea45b59c90645a832fc25ebc7cc654aa5e4936c8598cd6e57e9",
+   "model_sha256": {
+    "model.safetensors": "377f552addd5f7210bd929b04bedff71f0b0b006fd60bcf1ee4636711c9bbb33",
+    "config.json": "db0c02d5ad2dc84ac6c890d5273dba1991d8cd9c9d62d35f8d427b54f6c5e18b",
+    "tokenizer.json": "769987267933b9a47f55b5415f934fd3fe55315fbf2c6b84f1ba097fef28edb4",
+    "tokenizer_config.json": "7b082b48a08a0b5c5939d99472e33addce3d96202155e33f7928cecd171186a0",
+    "special_tokens_map.json": "5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a",
+    "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+   },
+   "code": "yudi/data-selector c70ffc5: code/predict_selector.py（只预测；复用 train_selector.score），train_selector.py 与 common.py 与 dev 相同",
+   "dev_reproduction": "同一模型、同一入口重跑 dev，输出 SHA 08bbc540…188f，与已交付文件逐字节一致",
+   "status": "C 于 11-30 核实：文件 SHA 与报告一致；manifest 中脚本 SHA 与 GitHub c70ffc5 一致；check_rankings.py --methods human 通过（1,451 题、416 篇论文，题集与参考答案一致，编号都在同一候选池内，分数单调不增，train/dev 未被改写）"
   },
   "utility": {
    "path": "outputs/selectors/utility/selections_utility_test.jsonl",
-   "sha256": null,
+   "sha256": "d6f115d866d8fed22256a9df3d50bdb183e3f2d80e0c0de10277b00b0433f604",
    "producer": "Rody Xie",
    "model": "Release utility-three-temperatures-2026-11-26, tau0p1",
-   "candidates_sha256_reported": null,
-   "note": "与 06_test交接_A_B.md 一致的路径。该目录下的 selections_utility_dev.jsonl 是 τ=1.0 的 dev 排名；这份 _test 文件必须是 τ=0.1，由 sha256 和 model 字段确认。"
+   "candidates_sha256_reported": "dd17ee8a331e6ea45b59c90645a832fc25ebc7cc654aa5e4936c8598cd6e57e9",
+   "note": "与 06_test交接_A_B.md 一致的路径。该目录下的 selections_utility_dev.jsonl 是 τ=1.0 的 dev 排名；这份 _test 文件必须是 τ=0.1，由 sha256 和 model 字段确认。",
+   "code_suggested": "可用 yudi/data-selector c70ffc5 的 code/predict_selector.py --method utility",
+   "model_sha256": {
+    "config.json": "ffbd094106ab73e5c40dd6352c19d9f16e3dd4d727b0068484ef2969adf2974c",
+    "model.safetensors": "9d625c946a2d0d8ebf31b6e15638aece7a33106d0d0931b2e0fdf9f37576b0f3",
+    "tokenizer.json": "769987267933b9a47f55b5415f934fd3fe55315fbf2c6b84f1ba097fef28edb4",
+    "tokenizer_config.json": "649e41f8cf1cb1b67acc193795ccaef07bcaa3c4e0fc7d286ba8255fab79cffa"
+   },
+   "dev_reproduction": "Rody 报告：CPU 复跑 dev，1,005 题 top-10 顺序全部与发布版一致，分数最大差 0.0001，所以 SHA 是 4f47f375… 而不是 ae3f4515…；Evidence F1@3 为 33.53",
+   "source": "rody/bm25 0ecc9e8 outputs/test_selector_handoff/（Rody 推到了 GitHub，与\"不上传 test 派生文件\"的约定不一致，待团队决定）",
+   "status": "C 于 11-30 核实：SHA 与报告一致；check_rankings.py 全部通过。未独立复现（需要下载 Release 模型）；也未提供代码 commit 和运行命令"
   },
   "bm25": {
    "path": "outputs/selectors/bm25/selections_bm25_test.jsonl",
-   "sha256": null,
+   "sha256": "edffad09fb8e245093e6e65af462d9643fd8a455f038b8db410006156e5f870f",
    "producer": "Rody Xie",
    "model": "rank_bm25（无训练）",
-   "candidates_sha256_reported": null
+   "candidates_sha256_reported": "dd17ee8a331e6ea45b59c90645a832fc25ebc7cc654aa5e4936c8598cd6e57e9",
+   "source": "rody/bm25 0ecc9e8 outputs/test_selector_handoff/",
+   "status": "C 于 11-30 独立复现：用 rody/bm25 分支 code/select_bm25.py 的 select()，只把 split 换成 test，结果逐字节一致（dev 复现 a0bdb6b0… 也一致）；check_rankings.py 全部通过"
   }
  },
  "code_sha256": {
@@ -119,5 +142,9 @@
   "Yudi": null,
   "Rody": null,
   "date": null
+ },
+ "processed_note": "Yudi 于 11-29 报告（code/prep_split_only.py，yudi/data-selector c70ffc5；处理前后 train/dev 哈希不变；与 11/14 生成的文件逐字节一致）。C 于 11-30 核实 SHA 一致，并通过 check_rankings.py。",
+ "signoff_notes": {
+  "Yudi": "11-29 书面确认：τ=0.1 作为最终 utility（三档都报告、dev +0.35 偏乐观、主结论以 test 为准、midway 第 71 行要改写）；不做 OCR。正式签名待 12/1。"
  }
 }

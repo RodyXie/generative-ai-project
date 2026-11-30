@@ -38,9 +38,15 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--protocol', type=Path, required=True)
     ap.add_argument('--report', type=Path)
+    ap.add_argument('--methods', default='human,utility,bm25',
+                    help='comma-separated subset to check now (e.g. human while the others are pending); '
+                         'the frozen run always checks all three')
     ap.add_argument('--write-hashes', action='store_true',
                     help='only print the observed sha256 values (for filling a draft protocol)')
     args = ap.parse_args()
+    methods = tuple(m for m in args.methods.split(',') if m)
+    if set(methods) - set(METHODS):
+        ap.error(f'unknown method in --methods: {set(methods) - set(METHODS)}')
     proto = json.loads(args.protocol.read_text())
     split = proto['split']
     data_dir = ROOT / proto['processed_dir']
@@ -70,7 +76,10 @@ def main():
 
     # rankings
     observed['selections'] = {}
-    for method in METHODS:
+    report['methods_checked'] = list(methods)
+    if set(methods) != set(METHODS):
+        report.setdefault('notes', []).append(f'partial check: only {list(methods)}; not a substitute for the full gate')
+    for method in methods:
         spec = proto['selections'][method]
         path = ROOT / spec['path']
         try:
@@ -108,7 +117,7 @@ def main():
         for name in (f'candidates_{split}.jsonl', f'questions_{split}.jsonl'):
             check(exp.get(name) == observed[name], f'{name} hash differs from the frozen protocol')
         check(proto['gold']['sha256'] == observed['gold'], 'gold hash differs from the frozen protocol')
-        for method in METHODS:
+        for method in methods:
             check(proto['selections'][method].get('sha256') == observed['selections'].get(method),
                   f'{method} ranking hash differs from the frozen protocol')
     else:
