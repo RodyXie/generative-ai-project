@@ -6,7 +6,7 @@
 
 **All three temperature selectors are complete.** Dev Evidence F1@3 is 33.53 / 32.65 / 31.95 for tau=0.1 / 0.3 / 1.0. Lanfang's dev Answer F1@3 results are 46.63 / 45.53 / 44.79. See the [temperature comparison](outputs/selectors/utility_temperatures/README.md) for paired intervals. Full models, tokenizers and records are in Release `utility-three-temperatures-2026-11-26`.
 
-The shared raw utility scores come from the A100 BF16 run documented below. The retrospective training-only KL rule favored tau=0.3. The team froze tau=0.1 for the held-out test after comparing dev Answer F1 across the three temperatures. See the [test ranking handoff](outputs/test_selector_handoff/TEST_SELECTOR_HANDOFF.md).
+The shared raw utility scores come from the A100 BF16 run documented below. The retrospective training-only KL rule favored tau=0.3. The team froze tau=0.1 for the held-out test after comparing dev Answer F1 across the three temperatures.
 
 ## File for Lanfang / C and Yudi
 

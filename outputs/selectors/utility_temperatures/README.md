@@ -24,7 +24,7 @@ The retrospective training-only KL(human || utility) rule favored tau=0.3. Tau=0
 
 ## Next steps
 
-C / Lanfang completed the three development runs. The frozen held-out comparison uses the tau=0.1 rankings from the [test handoff](../../test_selector_handoff/TEST_SELECTOR_HANDOFF.md).
+C / Lanfang completed the three development runs. The frozen held-out comparison uses the tau=0.1 rankings.
 
 A / Yudi: compare human versus each utility selector's choices, evidence positions and question groups. Do not assume the training-KL recommendation predicts dev evidence or QA performance.
 
