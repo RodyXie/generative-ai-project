@@ -1,0 +1,24 @@
+{
+ "protocol": "test_freeze/freeze_protocol_test.json",
+ "protocol_status": "frozen",
+ "split": "test",
+ "questions": 1451,
+ "papers": 416,
+ "methods_checked": [
+  "human",
+  "utility",
+  "bm25"
+ ],
+ "observed_sha256": {
+  "candidates_test.jsonl": "dd17ee8a331e6ea45b59c90645a832fc25ebc7cc654aa5e4936c8598cd6e57e9",
+  "questions_test.jsonl": "3003a5fab2210c8f77aedcb02c3d5e7335e66d75e8687eb90889daf55526c87c",
+  "gold": "6e29ad410e6e39aa1936017fb965b30a20eb2e7751997f55b97c9d281aa884e5",
+  "selections": {
+   "human": "eecdf3979ed746f58eae876cf3fdee96ffc0676e6d5b60bc9dcd15134db5f795",
+   "utility": "d6f115d866d8fed22256a9df3d50bdb183e3f2d80e0c0de10277b00b0433f604",
+   "bm25": "edffad09fb8e245093e6e65af462d9643fd8a455f038b8db410006156e5f870f"
+  }
+ },
+ "failures": [],
+ "passed": true
+}
