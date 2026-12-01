@@ -7,7 +7,7 @@
 - 在本机用同一协议重跑 `verify_test_run.py`，除时间戳外，结果与远端逐字节相同。
 - 结果副本：`data/test_verify_test_run.json`、`data/test_check_rankings.json`；完整输出在 `$C/outputs/c/test/`。
 
-生成器、prompt、解码设置与 dev 完全相同（QLoRA-Qwen，见 `01` 开头）。所有分数为百分制。区间是按论文配对的 bootstrap 95% 区间（4,000 次，seed 20261116），**只反映题目抽样，不含 selector 训练的随机性**。
+生成器、prompt、解码设置与 dev 完全相同（QLoRA-Qwen，见[实验结果汇总](results.md)）。所有分数为百分制。区间是按论文配对的 bootstrap 95% 区间（4,000 次，seed 20261116），**只反映题目抽样，不含 selector 训练的随机性**。
 
 ## 1 · 六个条件（1,451 题 / 416 篇论文）
 

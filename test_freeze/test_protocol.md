@@ -1,12 +1,12 @@
 # held-out test 冻结协议（已于 2026-11-30 冻结）
 
-**状态：草案。** 机器读取的版本是 `$C/test_freeze/freeze_protocol_test.json`（`status: draft`）。12/1 把下面第 3 节的空项填好、三人签名后，把 `status` 改为 `frozen`。此后这份文件不再修改；确实需要改动时，新建一个版本文件并写明原因。运行脚本在协议没冻结、或者缺任何一个签名时会拒绝启动。
+机器可读的[冻结协议](freeze_protocol_test.json)记录输入哈希和签名。[测试结果](../reports/test_results.md)记录实际执行情况。下列步骤保留为冻结时的操作记录。
 
 `$C` 指仓库根目录（本机快照为 `src/generative-ai-project`）。脚本都在 `$C/test_freeze/`，并已在 dev 上演练通过（第 7 节）。
 
 ## 0 · 当前状态：**已冻结（2026-11-30 20:47 UTC），已运行（2026-12-01 00:00–02:59 UTC）**
 
-运行结果：Gate 0/1/2 全部通过，主比较 +1.60 [+0.57, +2.62] → `above_zero`（utility 更好）。完整结果和判读见 `09_test结果_2026-12-01.md`。按协议，不再改动比较方式、温度或条件。
+运行结果：Gate 0/1/2 全部通过，主比较 +1.60 [+0.57, +2.62] → `above_zero`（utility 更好）。完整结果和判读见 [测试结果](../reports/test_results.md)。按协议，不再改动比较方式、温度或条件。
 
 
 三人已确认：
@@ -60,7 +60,7 @@
 | test 参考答案 `data/raw/qasper-test-v0.3.json` | C | 官方发布包，SHA `6e29ad41…84e5`（已填） | `gold` |
 | `candidates_test.jsonl`、`questions_test.jsonl` | A | 用 `data_prep.py` 的 `process_split` **只处理 test**，不重写 train/dev（脚本会核对 train/dev 文件的 SHA）；把文件和它们的 SHA 交给 C 和 B | `processed_sha256` |
 | `selections_human_test.jsonl` | A | **与 dev 同一个** human 模型（`outputs/selectors/human/model/`）；用同一份 `candidates_test.jsonl`；每题 top-10，`method: "human"`；附上所用候选段文件的 SHA | `selections.human` |
-| `outputs/selectors/utility/selections_utility_test.jsonl`（路径与 `06_test交接_A_B.md` 一致；同目录的 `selections_utility_dev.jsonl` 是 τ=1.0，这份 test 文件必须是 τ=0.1） | B | Release `utility-three-temperatures-2026-11-26` 的 **τ=0.1** 权重；同一份候选段；`method: "utility"`；附上候选段 SHA | `selections.utility` |
+| `outputs/selectors/utility/selections_utility_test.jsonl`（同目录的 `selections_utility_dev.jsonl` 是 τ=1.0，这份 test 文件必须是 τ=0.1） | B | Release `utility-three-temperatures-2026-11-26` 的 **τ=0.1** 权重；同一份候选段；`method: "utility"`；附上候选段 SHA | `selections.utility` |
 | `selections_bm25_test.jsonl` | B | 与 dev 相同的 BM25 设置；同一份候选段；`method: "bm25"`；附上候选段 SHA | `selections.bm25` |
 
 **怎么填**：所有文件放到位后，在 `$C` 下运行：

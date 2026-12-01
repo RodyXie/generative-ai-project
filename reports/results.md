@@ -1,4 +1,4 @@
-# 三张可用于汇报的表（dev，2026-11-28 复核；test 结果 2026-12-01 补入）
+# QASPER 实验结果（dev，2026-11-28 复核；test 结果 2026-12-01 补入）
 
 ## 表 0 · held-out test（1,451 题 / 416 篇论文，冻结协议，只运行一次）
 
@@ -19,7 +19,7 @@
 | full16k − human | +3.95 | [+2.00, +5.94] |
 | human − full4k | −0.04 | [−2.31, +2.19] |
 
-来源：`data/test_verify_test_run.json`（Gate 2 输出，本机复算一致）。判读、限制和运行记录见 `09_test结果_2026-12-01.md`。跨 split 的绝对分数不可直接比较（test 整体高约 8–10 分），只比较同一 split 内的配对差值。
+来源：`data/test_verify_test_run.json`（Gate 2 输出，本机复算一致）。判读、限制和运行记录见 `test_results.md`。跨 split 的绝对分数不可直接比较（test 整体高约 8–10 分），只比较同一 split 内的配对差值。
 
 **下面的表 1–4 全部来自 dev。**
 
