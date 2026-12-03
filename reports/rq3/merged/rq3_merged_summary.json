@@ -1,0 +1,109 @@
+{
+ "split": "dev",
+ "items": 74,
+ "rule": "all references Unanswerable -> sufficiency N/A, reported by abstention; mixed references stay in",
+ "unanswerable_items": {
+  "n": 5,
+  "items": [
+   44,
+   48,
+   59,
+   63,
+   74
+  ],
+  "human_abstained": 4,
+  "utility_abstained": 4,
+  "not_abstained_items": {
+   "human": [
+    48
+   ],
+   "utility": [
+    48
+   ]
+  }
+ },
+ "mixed_reference_items": [
+  2,
+  9,
+  31,
+  41,
+  49,
+  64
+ ],
+ "sufficiency_items": 69,
+ "sufficient": {
+  "both": 30,
+  "neither": 29,
+  "B": 6,
+  "A": 4
+ },
+ "human_sufficient": {
+  "n": 34,
+  "pct": 49.3
+ },
+ "utility_sufficient": {
+  "n": 36,
+  "pct": 52.2
+ },
+ "b_only_useful": {
+  "no": 32,
+  "partly": 19,
+  "yes": 18
+ },
+ "a_only_useful": {
+  "no": 43,
+  "partly": 14,
+  "yes": 12
+ },
+ "reason": {
+  "other": 30,
+  "caption-or-table": 16,
+  "missing-context": 10,
+  "gold-incomplete": 5,
+  "redundant": 4,
+  "distractor": 3,
+  "unanswerable": 1
+ },
+ "reason_by_annotator": {
+  "Yudi Guo": {
+   "other": 11,
+   "caption-or-table": 7,
+   "gold-incomplete": 3,
+   "distractor": 2,
+   "missing-context": 1,
+   "unanswerable": 1
+  },
+  "Rody Xie": {
+   "missing-context": 6,
+   "other": 6,
+   "caption-or-table": 4,
+   "redundant": 4,
+   "gold-incomplete": 2
+  },
+  "Lanfang Hai": {
+   "other": 13,
+   "caption-or-table": 5,
+   "missing-context": 3,
+   "distractor": 1
+  }
+ },
+ "sufficient_by_annotator": {
+  "Yudi Guo": {
+   "both": 15,
+   "neither": 9,
+   "B": 1
+  },
+  "Rody Xie": {
+   "both": 10,
+   "neither": 9,
+   "A": 2,
+   "B": 1
+  },
+  "Lanfang Hai": {
+   "neither": 11,
+   "both": 5,
+   "B": 4,
+   "A": 2
+  }
+ }
+}
