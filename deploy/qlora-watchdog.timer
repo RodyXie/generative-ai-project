@@ -1,0 +1,7 @@
+[Unit]
+Description=QLoRA status every 3 minutes. Not enabled.
+[Timer]
+OnUnitActiveSec=3min
+AccuracySec=30s
+[Install]
+WantedBy=timers.target

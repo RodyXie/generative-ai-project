@@ -1,0 +1,35 @@
+{
+  "split": "dev",
+  "questions": 1005,
+  "papers": 281,
+  "k": 3,
+  "answer_f1_percent": {
+    "human": 46.283527317531224,
+    "utility": 44.788416442886735
+  },
+  "evidence_f1_percent": {
+    "human": 35.331496585227924,
+    "utility": 31.95194413104861
+  },
+  "bootstrap": {
+    "contrast": "utility_minus_human",
+    "resamples": 4000,
+    "seed": 20261116,
+    "rng": "Python random.Random, paired paper-cluster percentile bootstrap",
+    "ci95_f1_points": [
+      -2.77517858119538,
+      -0.2357820325295088
+    ],
+    "difference_f1_points": -1.4951108746444888
+  },
+  "generation_checks": {
+    "human": {
+      "hit_output_limit": 16,
+      "empty_answer": 0
+    },
+    "utility": {
+      "hit_output_limit": 13,
+      "empty_answer": 0
+    }
+  }
+}

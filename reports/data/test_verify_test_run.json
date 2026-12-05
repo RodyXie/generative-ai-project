@@ -1,0 +1,123 @@
+{
+ "protocol": "test_freeze/freeze_protocol_test.json",
+ "protocol_status": "frozen",
+ "split": "test",
+ "conditions": {
+  "question-only": {
+   "hit_output_limit": 82,
+   "empty_answer": 0,
+   "answer_f1": 20.269604540156603
+  },
+  "full4k": {
+   "hit_output_limit": 12,
+   "empty_answer": 0,
+   "answer_f1": 54.039428290256694
+  },
+  "full16k": {
+   "hit_output_limit": 16,
+   "empty_answer": 0,
+   "answer_f1": 57.94897750167178
+  },
+  "bm25": {
+   "hit_output_limit": 8,
+   "empty_answer": 0,
+   "answer_f1": 41.75008990591404,
+   "evidence_f1": 20.23499388973291
+  },
+  "human": {
+   "hit_output_limit": 15,
+   "empty_answer": 0,
+   "answer_f1": 54.00296405579594,
+   "evidence_f1": 38.76481654429712
+  },
+  "utility": {
+   "hit_output_limit": 13,
+   "empty_answer": 0,
+   "answer_f1": 55.60239830211352,
+   "evidence_f1": 37.43745219506038
+  }
+ },
+ "contrasts": {
+  "utility - human": {
+   "difference_f1_points": 1.5994342463175732,
+   "ci95_f1_points": [
+    0.5733879249648087,
+    2.6183435642501216
+   ],
+   "papers": 416
+  },
+  "human - bm25": {
+   "difference_f1_points": 12.252874149881913,
+   "ci95_f1_points": [
+    10.285229028272987,
+    14.17880571162874
+   ],
+   "papers": 416
+  },
+  "full16k - full4k": {
+   "difference_f1_points": 3.909549211415086,
+   "ci95_f1_points": [
+    2.556986083692532,
+    5.291502559350578
+   ],
+   "papers": 416
+  },
+  "full16k - human": {
+   "difference_f1_points": 3.946013445875836,
+   "ci95_f1_points": [
+    2.0019885945026377,
+    5.9401165914519405
+   ],
+   "papers": 416
+  },
+  "human - full4k": {
+   "difference_f1_points": -0.03646423446074989,
+   "ci95_f1_points": [
+    -2.3138506263705203,
+    2.1904479151245164
+   ],
+   "papers": 416
+  }
+ },
+ "compare_utility_dev": {
+  "split": "test",
+  "questions": 1451,
+  "papers": 416,
+  "k": 3,
+  "answer_f1_percent": {
+   "human": 54.00296405579594,
+   "utility": 55.60239830211352
+  },
+  "evidence_f1_percent": {
+   "human": 38.76481654429712,
+   "utility": 37.43745219506038
+  },
+  "bootstrap": {
+   "contrast": "utility_minus_human",
+   "resamples": 4000,
+   "seed": 20261116,
+   "rng": "Python random.Random, paired paper-cluster percentile bootstrap",
+   "ci95_f1_points": [
+    0.5733879249648087,
+    2.6183435642501216
+   ],
+   "difference_f1_points": 1.5994342463175784
+  },
+  "generation_checks": {
+   "human": {
+    "hit_output_limit": 15,
+    "empty_answer": 0
+   },
+   "utility": {
+    "hit_output_limit": 13,
+    "empty_answer": 0
+   }
+  }
+ },
+ "primary_decision": {
+  "branch": "above_zero",
+  "pre_registered_reading": "utility（τ=0.1）在 test 上优于 human；必须注明 τ 是在 dev 上按 Answer F1 选出的、每档只训练了一个 seed，并报告效应大小。"
+ },
+ "failures": [],
+ "passed": true
+}

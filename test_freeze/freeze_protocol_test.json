@@ -1,0 +1,151 @@
+{
+ "schema_version": 1,
+ "processed_dir": "data/processed",
+ "conditions": [
+  "question-only",
+  "full4k",
+  "full16k",
+  "bm25",
+  "human",
+  "utility"
+ ],
+ "k": 3,
+ "generator": {
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "dtype": "bfloat16",
+  "prompt_sha256": "f2df78c04d878e9be7f319766a29f312a44845ddce9d1cf75a8aab5980ea4d17",
+  "generation": {
+   "do_sample": false,
+   "num_beams": 1,
+   "max_new_tokens": 128,
+   "seed": 42
+  },
+  "adapter": "outputs/c/qlora-train-3/adapter",
+  "adapter_sha256": {
+   "README.md": "b77f7e75a93898d3f1ac438f612b5b9c652df9badddbe13adbc3d446a5a17f26",
+   "adapter_config.json": "3aabd12395923726912cbb124725b0254d3dbc8e171d7a42dada5d4231528ac6",
+   "adapter_model.safetensors": "a1f71e188effd0e211226f232c1a7dc7b6eb6bb960bb028a6be0d2f593048715",
+   "chat_template.jinja": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+   "tokenizer.json": "3fd169731d2cbde95e10bf356d66d5997fd885dd8dbb6fb4684da3f23b2585d8",
+   "tokenizer_config.json": "c4f4c62b741ab2940841480f9942f378d7d3878d47c2babb862af7381c59b952"
+  }
+ },
+ "bootstrap": {
+  "method": "paired paper-cluster percentile bootstrap (scripts/compare_utility_dev.py)",
+  "resamples": 4000,
+  "seed": 20261116
+ },
+ "primary_contrast": [
+  "utility",
+  "human"
+ ],
+ "secondary_contrasts": [
+  [
+   "human",
+   "bm25"
+  ],
+  [
+   "full16k",
+   "full4k"
+  ],
+  [
+   "full16k",
+   "human"
+  ],
+  [
+   "human",
+   "full4k"
+  ]
+ ],
+ "decision_rules": {
+  "includes_zero": "两种监督方式选出的证据让同一生成器答得一样好，看不出差异；dev 上 τ=1.0 的 human 优势来自 utility 训练标签过平，不是人工监督本身更好。",
+  "above_zero": "utility（τ=0.1）在 test 上优于 human；必须注明 τ 是在 dev 上按 Answer F1 选出的、每档只训练了一个 seed，并报告效应大小。",
+  "below_zero": "human 在 test 上优于 utility（τ=0.1）；dev 上 τ=0.1 的 +0.35 是 dev 选择带来的乐观偏差。"
+ },
+ "status": "frozen",
+ "split": "test",
+ "expected_questions": 1451,
+ "expected_papers": 416,
+ "note": "已冻结。此后不再修改本文件；需要改动时新建版本文件并记录原因。",
+ "gold": {
+  "path": "data/raw/qasper-test-v0.3.json",
+  "sha256": "6e29ad410e6e39aa1936017fb965b30a20eb2e7751997f55b97c9d281aa884e5",
+  "source": "AllenAI qasper-test-and-evaluator-v0.3 (本机 ~/Downloads)"
+ },
+ "processed_sha256": {
+  "candidates_test.jsonl": "dd17ee8a331e6ea45b59c90645a832fc25ebc7cc654aa5e4936c8598cd6e57e9",
+  "questions_test.jsonl": "3003a5fab2210c8f77aedcb02c3d5e7335e66d75e8687eb90889daf55526c87c"
+ },
+ "train_dev_processed_sha256": {
+  "candidates_train.jsonl": "46fdec4ab0092e9f858014052bb4f106f9aade0129f2372fcf3b90ed67990a8f",
+  "questions_train.jsonl": "678d4090d219c8c8b4b1616a25a666365c87c572e85fb707ba1afdc2a25e4e50",
+  "candidates_dev.jsonl": "7a5420f6cd1eaec1b0587696290d8210725733ea4385aa86790661f2ee53f6f7",
+  "questions_dev.jsonl": "ce4538f24335bd566e3a318ff83f6489a155311b63841fb88e5f6a4ae57f5917"
+ },
+ "selections": {
+  "human": {
+   "path": "outputs/selectors/human/selections_human_test.jsonl",
+   "sha256": "eecdf3979ed746f58eae876cf3fdee96ffc0676e6d5b60bc9dcd15134db5f795",
+   "producer": "Yudi Guo",
+   "model": "outputs/selectors/human/model（与 dev 同一个模型，11/14 训练，未重训）",
+   "candidates_sha256_reported": "dd17ee8a331e6ea45b59c90645a832fc25ebc7cc654aa5e4936c8598cd6e57e9",
+   "model_sha256": {
+    "model.safetensors": "377f552addd5f7210bd929b04bedff71f0b0b006fd60bcf1ee4636711c9bbb33",
+    "config.json": "db0c02d5ad2dc84ac6c890d5273dba1991d8cd9c9d62d35f8d427b54f6c5e18b",
+    "tokenizer.json": "769987267933b9a47f55b5415f934fd3fe55315fbf2c6b84f1ba097fef28edb4",
+    "tokenizer_config.json": "7b082b48a08a0b5c5939d99472e33addce3d96202155e33f7928cecd171186a0",
+    "special_tokens_map.json": "5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a",
+    "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+   },
+   "code": "yudi/data-selector c70ffc5: code/predict_selector.py（只预测；复用 train_selector.score），train_selector.py 与 common.py 与 dev 相同",
+   "dev_reproduction": "同一模型、同一入口重跑 dev，输出 SHA 08bbc540…188f，与已交付文件逐字节一致",
+   "status": "C 于 11-30 核实：文件 SHA 与报告一致；manifest 中脚本 SHA 与 GitHub c70ffc5 一致；check_rankings.py --methods human 通过（1,451 题、416 篇论文，题集与参考答案一致，编号都在同一候选池内，分数单调不增，train/dev 未被改写）"
+  },
+  "utility": {
+   "path": "outputs/selectors/utility/selections_utility_test.jsonl",
+   "sha256": "d6f115d866d8fed22256a9df3d50bdb183e3f2d80e0c0de10277b00b0433f604",
+   "producer": "Rody Xie",
+   "model": "Release utility-three-temperatures-2026-11-26, tau0p1",
+   "candidates_sha256_reported": "dd17ee8a331e6ea45b59c90645a832fc25ebc7cc654aa5e4936c8598cd6e57e9",
+   "note": "与 06_test交接_A_B.md 一致的路径。该目录下的 selections_utility_dev.jsonl 是 τ=1.0 的 dev 排名；这份 _test 文件必须是 τ=0.1，由 sha256 和 model 字段确认。",
+   "code_suggested": "可用 yudi/data-selector c70ffc5 的 code/predict_selector.py --method utility",
+   "model_sha256": {
+    "config.json": "ffbd094106ab73e5c40dd6352c19d9f16e3dd4d727b0068484ef2969adf2974c",
+    "model.safetensors": "9d625c946a2d0d8ebf31b6e15638aece7a33106d0d0931b2e0fdf9f37576b0f3",
+    "tokenizer.json": "769987267933b9a47f55b5415f934fd3fe55315fbf2c6b84f1ba097fef28edb4",
+    "tokenizer_config.json": "649e41f8cf1cb1b67acc193795ccaef07bcaa3c4e0fc7d286ba8255fab79cffa"
+   },
+   "dev_reproduction": "Rody 报告：CPU 复跑 dev，1,005 题 top-10 顺序全部与发布版一致，分数最大差 0.0001，所以 SHA 是 4f47f375… 而不是 ae3f4515…；Evidence F1@3 为 33.53",
+   "source": "rody/bm25 0ecc9e8 outputs/test_selector_handoff/（Rody 推到了 GitHub，与\"不上传 test 派生文件\"的约定不一致，待团队决定）",
+   "status": "C 于 11-30 核实：SHA 与报告一致；check_rankings.py 全部通过。未独立复现（需要下载 Release 模型）；也未提供代码 commit 和运行命令"
+  },
+  "bm25": {
+   "path": "outputs/selectors/bm25/selections_bm25_test.jsonl",
+   "sha256": "edffad09fb8e245093e6e65af462d9643fd8a455f038b8db410006156e5f870f",
+   "producer": "Rody Xie",
+   "model": "rank_bm25（无训练）",
+   "candidates_sha256_reported": "dd17ee8a331e6ea45b59c90645a832fc25ebc7cc654aa5e4936c8598cd6e57e9",
+   "source": "rody/bm25 0ecc9e8 outputs/test_selector_handoff/",
+   "status": "C 于 11-30 独立复现：用 rody/bm25 分支 code/select_bm25.py 的 select()，只把 split 换成 test，结果逐字节一致（dev 复现 a0bdb6b0… 也一致）；check_rankings.py 全部通过"
+  }
+ },
+ "code_sha256": {
+  "c_generate.py": "f900d44bb3db2758bb49305e0ce3574a0ee81aa55a0b58c1dff25cb45f2a75b2",
+  "c_runtime.py": "b43923cdd0ddfc18a28805b7a63e6ff6f89b850145219fbb685e1935a313d66f",
+  "c_preflight.py": "249d5a910ed3c87796bf05622aa97fd9e7e91159156151522d5deefd9501991a",
+  "c_prompt.py": "5921ad9331e1351298cb9a78224d06b4924d8bbc4fe89522fd1ee5cdea3651ae",
+  "common.py": "49ec59a948a06a7af3815ebd4e11f39dbf104024cd0996c516caf402707176be"
+ },
+ "signoff": {
+  "Lanfang": "Lanfang Hai（C）于 2026-11-30 在会话中确认冻结项、条件、比较、判读规则和运行步骤",
+  "Yudi": "Yudi Guo（A）于 2026-11-29 书面确认（给Rody和Lanfang_test交接.md 第 4 节：τ=0.1 为最终 utility，三档都报告，dev +0.35 偏乐观，主结论以 test 为准，midway 第 71 行要改写；不做 OCR），并交付 human 模型身份与 test 排名",
+  "Rody": "Rody Xie（B）于 2026-11-30 确认（由 Lanfang 转述），并交付 τ=0.1 utility 与 BM25 test 排名（rody/bm25 0ecc9e8）",
+  "date": "2026-11-30"
+ },
+ "processed_note": "Yudi 于 11-29 报告（code/prep_split_only.py，yudi/data-selector c70ffc5；处理前后 train/dev 哈希不变；与 11/14 生成的文件逐字节一致）。C 于 11-30 核实 SHA 一致，并通过 check_rankings.py。",
+ "signoff_notes": {
+  "Yudi": "11-29 书面确认：τ=0.1 作为最终 utility（三档都报告、dev +0.35 偏乐观、主结论以 test 为准、midway 第 71 行要改写）；不做 OCR。正式签名待 12/1。"
+ },
+ "frozen_at_utc": "2026-11-30T20:47:39+00:00"
+}

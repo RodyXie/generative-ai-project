@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "status": "draft_pending_real_model_GPU_pilot",
+  "note": "Unfinetuned baseline candidate. Do not treat this as final freezing for B until the GPU/output pilot passes.",
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "dtype": "bfloat16",
+  "max_new_tokens": 128,
+  "seed": 42,
+  "prompt_sha256": "f2df78c04d878e9be7f319766a29f312a44845ddce9d1cf75a8aab5980ea4d17",
+  "transformers_version": "5.10.4",
+  "tokenizers_version": "0.22.2"
+}

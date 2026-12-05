@@ -1,0 +1,22 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "prompt_sha256": "f2df78c04d878e9be7f319766a29f312a44845ddce9d1cf75a8aab5980ea4d17",
+  "prompt_version": "c-draft-v1",
+  "rows": 4450,
+  "optimizer_steps": 557,
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "optimizer": "adamw8bit",
+  "lr": 0.0001,
+  "grad_accum": 8,
+  "max_length": 5120,
+  "seed": 42,
+  "evidence_budget": 4096,
+  "contexts": [
+    "full4k",
+    "gold"
+  ],
+  "peak_allocated_gib": 18.3993182182312,
+  "seconds": 22307.684667944002
+}

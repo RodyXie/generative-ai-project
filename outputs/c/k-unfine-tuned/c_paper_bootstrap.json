@@ -1,0 +1,47 @@
+[
+  {
+    "k": 1,
+    "questions": 1005,
+    "papers": 281,
+    "human_answer_f1": 35.93445817370267,
+    "bm25_answer_f1": 25.299903645966623,
+    "human_minus_bm25": 10.634554527736046,
+    "paper_cluster_ci95": [
+      8.524453146277292,
+      12.772190049861914
+    ],
+    "bootstrap_resamples": 4000,
+    "bootstrap_seed": 20261116,
+    "rng": "Python random.Random"
+  },
+  {
+    "k": 3,
+    "questions": 1005,
+    "papers": 281,
+    "human_answer_f1": 40.05326772898913,
+    "bm25_answer_f1": 31.730449915883405,
+    "human_minus_bm25": 8.322817813105715,
+    "paper_cluster_ci95": [
+      6.0620466351059425,
+      10.414524336973395
+    ],
+    "bootstrap_resamples": 4000,
+    "bootstrap_seed": 20261116,
+    "rng": "Python random.Random"
+  },
+  {
+    "k": 5,
+    "questions": 1005,
+    "papers": 281,
+    "human_answer_f1": 40.39852525890898,
+    "bm25_answer_f1": 35.09969497549792,
+    "human_minus_bm25": 5.298830283411063,
+    "paper_cluster_ci95": [
+      3.3388261588929007,
+      7.267960269709659
+    ],
+    "bootstrap_resamples": 4000,
+    "bootstrap_seed": 20261116,
+    "rng": "Python random.Random"
+  }
+]

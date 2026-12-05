@@ -1,0 +1,24 @@
+{
+  "condition": "oracle",
+  "split": "dev",
+  "score_scale": "0-1",
+  "num_questions": 793,
+  "official": {
+    "Answer F1": 0.5328677509255202,
+    "Answer F1 by type": {
+      "extractive": 0.6388611957579567,
+      "abstractive": 0.2913540051428816,
+      "boolean": 0.0,
+      "none": 0.4
+    },
+    "Evidence F1": 0.9815408635080766,
+    "Missing predictions": 0
+  },
+  "answer_type_counts": {
+    "extractive": 548,
+    "abstractive": 235,
+    "boolean": 0,
+    "none": 10
+  },
+  "per_question_matches_official": true
+}

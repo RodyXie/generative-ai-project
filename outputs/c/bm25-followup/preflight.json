@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "split": "dev",
+  "papers": 281,
+  "questions": 1005,
+  "questions_with_float_evidence": 164,
+  "candidate_sha256": "7a5420f6cd1eaec1b0587696290d8210725733ea4385aa86790661f2ee53f6f7",
+  "question_sha256": "ce4538f24335bd566e3a318ff83f6489a155311b63841fb88e5f6a4ae57f5917",
+  "selection": {
+    "method": "bm25",
+    "questions": 1005,
+    "sha256": "a0bdb6b0c65f2f9a8fb21a04ab1a1ed94852694343d6fd7a41237c24627c9205"
+  }
+}

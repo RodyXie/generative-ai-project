@@ -1,0 +1,244 @@
+{
+ "main": {
+  "question-only": {
+   "n": 1005,
+   "answer_f1_mean_per_question": 16.08,
+   "answer_f1_metrics_json": 16.08,
+   "evidence_f1": null,
+   "empty": 0,
+   "hit_cap": 61,
+   "status": "complete",
+   "prompt_version": "c-draft-v1",
+   "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+   "adapter_sha256": {
+    "README.md": "b77f7e75a93898d3f1ac438f612b5b9c652df9badddbe13adbc3d446a5a17f26",
+    "adapter_config.json": "3aabd12395923726912cbb124725b0254d3dbc8e171d7a42dada5d4231528ac6",
+    "adapter_model.safetensors": "a1f71e188effd0e211226f232c1a7dc7b6eb6bb960bb028a6be0d2f593048715",
+    "chat_template.jinja": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+    "tokenizer.json": "3fd169731d2cbde95e10bf356d66d5997fd885dd8dbb6fb4684da3f23b2585d8",
+    "tokenizer_config.json": "c4f4c62b741ab2940841480f9942f378d7d3878d47c2babb862af7381c59b952"
+   },
+   "dtype": "bfloat16",
+   "generation": {
+    "do_sample": false,
+    "num_beams": 1,
+    "max_new_tokens": 128,
+    "seed": 42
+   },
+   "prompt_sha256": "f2df78c04d878e9be7f319766a29f312a44845ddce9d1cf75a8aab5980ea4d17",
+   "selection_sha256": null
+  },
+  "full4k": {
+   "n": 1005,
+   "answer_f1_mean_per_question": 44.6,
+   "answer_f1_metrics_json": 44.6,
+   "evidence_f1": null,
+   "empty": 0,
+   "hit_cap": 12,
+   "status": "complete",
+   "prompt_version": "c-draft-v1",
+   "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+   "adapter_sha256": {
+    "README.md": "b77f7e75a93898d3f1ac438f612b5b9c652df9badddbe13adbc3d446a5a17f26",
+    "adapter_config.json": "3aabd12395923726912cbb124725b0254d3dbc8e171d7a42dada5d4231528ac6",
+    "adapter_model.safetensors": "a1f71e188effd0e211226f232c1a7dc7b6eb6bb960bb028a6be0d2f593048715",
+    "chat_template.jinja": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+    "tokenizer.json": "3fd169731d2cbde95e10bf356d66d5997fd885dd8dbb6fb4684da3f23b2585d8",
+    "tokenizer_config.json": "c4f4c62b741ab2940841480f9942f378d7d3878d47c2babb862af7381c59b952"
+   },
+   "dtype": "bfloat16",
+   "generation": {
+    "do_sample": false,
+    "num_beams": 1,
+    "max_new_tokens": 128,
+    "seed": 42
+   },
+   "prompt_sha256": "f2df78c04d878e9be7f319766a29f312a44845ddce9d1cf75a8aab5980ea4d17",
+   "selection_sha256": null
+  },
+  "full16k": {
+   "n": 1005,
+   "answer_f1_mean_per_question": 48.25,
+   "answer_f1_metrics_json": 48.25,
+   "evidence_f1": null,
+   "empty": 0,
+   "hit_cap": 11,
+   "status": "complete",
+   "prompt_version": "c-draft-v1",
+   "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+   "adapter_sha256": {
+    "README.md": "b77f7e75a93898d3f1ac438f612b5b9c652df9badddbe13adbc3d446a5a17f26",
+    "adapter_config.json": "3aabd12395923726912cbb124725b0254d3dbc8e171d7a42dada5d4231528ac6",
+    "adapter_model.safetensors": "a1f71e188effd0e211226f232c1a7dc7b6eb6bb960bb028a6be0d2f593048715",
+    "chat_template.jinja": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+    "tokenizer.json": "3fd169731d2cbde95e10bf356d66d5997fd885dd8dbb6fb4684da3f23b2585d8",
+    "tokenizer_config.json": "c4f4c62b741ab2940841480f9942f378d7d3878d47c2babb862af7381c59b952"
+   },
+   "dtype": "bfloat16",
+   "generation": {
+    "do_sample": false,
+    "num_beams": 1,
+    "max_new_tokens": 128,
+    "seed": 42
+   },
+   "prompt_sha256": "f2df78c04d878e9be7f319766a29f312a44845ddce9d1cf75a8aab5980ea4d17",
+   "selection_sha256": null
+  },
+  "bm25": {
+   "n": 1005,
+   "answer_f1_mean_per_question": 37.96,
+   "answer_f1_metrics_json": 37.96,
+   "evidence_f1": 17.44,
+   "empty": 0,
+   "hit_cap": 10,
+   "status": "complete",
+   "prompt_version": "c-draft-v1",
+   "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+   "adapter_sha256": {
+    "README.md": "b77f7e75a93898d3f1ac438f612b5b9c652df9badddbe13adbc3d446a5a17f26",
+    "adapter_config.json": "3aabd12395923726912cbb124725b0254d3dbc8e171d7a42dada5d4231528ac6",
+    "adapter_model.safetensors": "a1f71e188effd0e211226f232c1a7dc7b6eb6bb960bb028a6be0d2f593048715",
+    "chat_template.jinja": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+    "tokenizer.json": "3fd169731d2cbde95e10bf356d66d5997fd885dd8dbb6fb4684da3f23b2585d8",
+    "tokenizer_config.json": "c4f4c62b741ab2940841480f9942f378d7d3878d47c2babb862af7381c59b952"
+   },
+   "dtype": "bfloat16",
+   "generation": {
+    "do_sample": false,
+    "num_beams": 1,
+    "max_new_tokens": 128,
+    "seed": 42
+   },
+   "prompt_sha256": "f2df78c04d878e9be7f319766a29f312a44845ddce9d1cf75a8aab5980ea4d17",
+   "selection_sha256": "a0bdb6b0c65f2f9a8fb21a04ab1a1ed94852694343d6fd7a41237c24627c9205"
+  },
+  "human": {
+   "n": 1005,
+   "answer_f1_mean_per_question": 46.28,
+   "answer_f1_metrics_json": 46.28,
+   "evidence_f1": 35.33,
+   "empty": 0,
+   "hit_cap": 16,
+   "status": "complete",
+   "prompt_version": "c-draft-v1",
+   "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+   "adapter_sha256": {
+    "README.md": "b77f7e75a93898d3f1ac438f612b5b9c652df9badddbe13adbc3d446a5a17f26",
+    "adapter_config.json": "3aabd12395923726912cbb124725b0254d3dbc8e171d7a42dada5d4231528ac6",
+    "adapter_model.safetensors": "a1f71e188effd0e211226f232c1a7dc7b6eb6bb960bb028a6be0d2f593048715",
+    "chat_template.jinja": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+    "tokenizer.json": "3fd169731d2cbde95e10bf356d66d5997fd885dd8dbb6fb4684da3f23b2585d8",
+    "tokenizer_config.json": "c4f4c62b741ab2940841480f9942f378d7d3878d47c2babb862af7381c59b952"
+   },
+   "dtype": "bfloat16",
+   "generation": {
+    "do_sample": false,
+    "num_beams": 1,
+    "max_new_tokens": 128,
+    "seed": 42
+   },
+   "prompt_sha256": "f2df78c04d878e9be7f319766a29f312a44845ddce9d1cf75a8aab5980ea4d17",
+   "selection_sha256": "08bbc5405f193c6ccbf7fc0af35bc409868bc8afcdb82eff275de7c956bf188f"
+  },
+  "utility": {
+   "n": 1005,
+   "answer_f1_mean_per_question": 44.79,
+   "answer_f1_metrics_json": 44.79,
+   "evidence_f1": 31.95,
+   "empty": 0,
+   "hit_cap": 13,
+   "status": "complete",
+   "prompt_version": "c-draft-v1",
+   "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+   "adapter_sha256": {
+    "README.md": "b77f7e75a93898d3f1ac438f612b5b9c652df9badddbe13adbc3d446a5a17f26",
+    "adapter_config.json": "3aabd12395923726912cbb124725b0254d3dbc8e171d7a42dada5d4231528ac6",
+    "adapter_model.safetensors": "a1f71e188effd0e211226f232c1a7dc7b6eb6bb960bb028a6be0d2f593048715",
+    "chat_template.jinja": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+    "tokenizer.json": "3fd169731d2cbde95e10bf356d66d5997fd885dd8dbb6fb4684da3f23b2585d8",
+    "tokenizer_config.json": "c4f4c62b741ab2940841480f9942f378d7d3878d47c2babb862af7381c59b952"
+   },
+   "dtype": "bfloat16",
+   "generation": {
+    "do_sample": false,
+    "num_beams": 1,
+    "max_new_tokens": 128,
+    "seed": 42
+   },
+   "prompt_sha256": "f2df78c04d878e9be7f319766a29f312a44845ddce9d1cf75a8aab5980ea4d17",
+   "selection_sha256": "9b6dba0c221462cc8654ed4bc99f433f88c58fe19d6459566f3ebfc016d59af4"
+  }
+ },
+ "checks": {
+  "sha256 bm25": "a0bdb6b0c65f2f9a8fb21a04ab1a1ed94852694343d6fd7a41237c24627c9205",
+  "sha256 human": "08bbc5405f193c6ccbf7fc0af35bc409868bc8afcdb82eff275de7c956bf188f",
+  "sha256 utility_tau1.0": "9b6dba0c221462cc8654ed4bc99f433f88c58fe19d6459566f3ebfc016d59af4",
+  "utility-human (this script, same seed)": [
+   -1.5,
+   [
+    -2.8,
+    -0.27
+   ],
+   281
+  ]
+ },
+ "oracle": {
+  "n": 793,
+  "papers": 268,
+  "oracle": 53.29,
+  "question-only": 11.07,
+  "full4k": 37.45,
+  "full16k": 42.29,
+  "bm25": 32.41,
+  "human": 43.15,
+  "utility": 41.61,
+  "oracle-human": [
+   10.14,
+   [
+    7.79,
+    12.5
+   ],
+   268
+  ],
+  "oracle-utility": [
+   11.68,
+   [
+    9.29,
+    14.22
+   ],
+   268
+  ],
+  "human-utility": [
+   1.54,
+   [
+    0.1,
+    3.03
+   ],
+   268
+  ],
+  "oracle-full16k": [
+   10.99,
+   [
+    8.49,
+    13.57
+   ],
+   268
+  ],
+  "oracle_adapter_sha256": {
+   "README.md": "b77f7e75a93898d3f1ac438f612b5b9c652df9badddbe13adbc3d446a5a17f26",
+   "adapter_config.json": "3aabd12395923726912cbb124725b0254d3dbc8e171d7a42dada5d4231528ac6",
+   "adapter_model.safetensors": "a1f71e188effd0e211226f232c1a7dc7b6eb6bb960bb028a6be0d2f593048715",
+   "chat_template.jinja": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+   "tokenizer.json": "3fd169731d2cbde95e10bf356d66d5997fd885dd8dbb6fb4684da3f23b2585d8",
+   "tokenizer_config.json": "c4f4c62b741ab2940841480f9942f378d7d3878d47c2babb862af7381c59b952"
+  },
+  "oracle_generation": {
+   "do_sample": false,
+   "num_beams": 1,
+   "max_new_tokens": 128,
+   "seed": 42
+  },
+  "config_746_questions": 746,
+  "config_rule": "has an eligible reference AND every reference type is extractive or abstractive"
+ }
+}

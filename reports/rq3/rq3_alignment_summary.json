@@ -1,0 +1,74 @@
+{
+ "alignment_checks": {
+  "human: questions aligned": 1005,
+  "bm25: questions aligned": 1005,
+  "utility_tau1.0: questions aligned": 1005,
+  "utility_tau0.3: questions aligned": 1005,
+  "utility_tau0.1: questions aligned": 1005
+ },
+ "sorted_by": "overlap_tau0.1, then -|ansF1 gap human - tau0.1|",
+ "overlap_dist_tau1.0": {
+  "0": 13,
+  "1": 115,
+  "2": 461,
+  "3": 416
+ },
+ "tau1.0_overlap<=1": {
+  "n": 128,
+  "answer_gap_zero": 58,
+  "human_better": 40,
+  "utility_better": 30,
+  "same_answer_text": 39,
+  "cites_float": 35,
+  "by_type": {
+   "extractive": 56,
+   "abstractive": 47,
+   "boolean": 14,
+   "none": 11
+  }
+ },
+ "all1005_same_answer_text_tau1.0": 697,
+ "overlap_dist_tau0.3": {
+  "0": 10,
+  "1": 76,
+  "2": 456,
+  "3": 463
+ },
+ "tau0.3_overlap<=1": {
+  "n": 86,
+  "answer_gap_zero": 45,
+  "human_better": 26,
+  "utility_better": 15,
+  "same_answer_text": 36,
+  "cites_float": 32,
+  "by_type": {
+   "extractive": 36,
+   "abstractive": 29,
+   "boolean": 11,
+   "none": 10
+  }
+ },
+ "all1005_same_answer_text_tau0.3": 743,
+ "overlap_dist_tau0.1": {
+  "0": 8,
+  "1": 66,
+  "2": 447,
+  "3": 484
+ },
+ "tau0.1_overlap<=1": {
+  "n": 74,
+  "answer_gap_zero": 39,
+  "human_better": 19,
+  "utility_better": 16,
+  "same_answer_text": 29,
+  "cites_float": 28,
+  "by_type": {
+   "extractive": 30,
+   "abstractive": 27,
+   "boolean": 10,
+   "none": 7
+  }
+ },
+ "all1005_same_answer_text_tau0.1": 747,
+ "overlap<=1 in all three taus": 52
+}
