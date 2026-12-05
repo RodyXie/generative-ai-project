@@ -1,0 +1,10 @@
+# Keep a CUDA-compatible PyTorch >=2.6 installed by the GPU provider.
+# Check it before installing these platform-independent direct dependencies.
+transformers==5.10.4
+tokenizers==0.22.2
+accelerate==1.15.0
+psutil==7.2.2
+rank_bm25==0.2.2
+numpy==2.5.5
+safetensors==0.8.0
+huggingface-hub==1.33.0

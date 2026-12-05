@@ -1,0 +1,26 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "adapter": "outputs/c/qlora-train-3/adapter",
+  "adapter_sha256": {
+    "adapter_model.safetensors": "a1f71e188effd0e211226f232c1a7dc7b6eb6bb960bb028a6be0d2f593048715",
+    "adapter_config.json": "3aabd12395923726912cbb124725b0254d3dbc8e171d7a42dada5d4231528ac6"
+  },
+  "prompt_sha256": "f2df78c04d878e9be7f319766a29f312a44845ddce9d1cf75a8aab5980ea4d17",
+  "dtype": "torch.bfloat16",
+  "device": "cuda",
+  "seed": 13,
+  "questions": 2172,
+  "batch_size": 4,
+  "local_offload": null,
+  "torch_version": "2.8.0+cu129",
+  "execution_profile": "original",
+  "device_map": null,
+  "local_loader_sha256": null,
+  "scoring_code_sha256": "48aaf90539e165f1b52125165dcbe3f48acbe45f0e69a1237f59ff204116177e",
+  "data_sha256": {
+    "questions_train.jsonl": "678d4090d219c8c8b4b1616a25a666365c87c572e85fb707ba1afdc2a25e4e50",
+    "candidates_train.jsonl": "46fdec4ab0092e9f858014052bb4f106f9aade0129f2372fcf3b90ed67990a8f",
+    "targets_human_train.jsonl": "c90a013a3934d658f9f6604998207603d564a5c385a0be7fb9bd01a1fe6c11b4"
+  }
+}

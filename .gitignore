@@ -1,4 +1,6 @@
 .venv/
+.venv-local/
+models/
 data/
 outputs/
 __pycache__/

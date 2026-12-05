@@ -1,0 +1,36 @@
+{
+  "split": "train",
+  "selection_rule": "Minimum macro-averaged KL(human targets || utility softmax) over fixed candidates {0.1,0.3,1.0}; tie-break lower temperature.",
+  "analysis_timing": "Retrospective: conducted after initial tau=1.0 run and its dev evidence results existed. Rule agreed before computing this comparison; no dev metrics are read or used by this script.",
+  "human_definition": "Existing human targets: average uniform evidence distributions across ALL eligible annotations, unlike utility scoring reference which uses first eligible annotation.",
+  "limitation": "Optimizes agreement with human evidence on training questions, not held-out Answer F1. Does not establish best downstream temperature. Temperature changes probabilities, not utility rankings.",
+  "raw_sha256": "f37e58c53fbb857a35f6a8e19cbdda9e1bcc51a5abba733bc14dad6a05443356",
+  "human_targets_sha256": "c90a013a3934d658f9f6604998207603d564a5c385a0be7fb9bd01a1fe6c11b4",
+  "results": [
+    {
+      "temperature": 0.1,
+      "questions": 2172,
+      "mean_kl_human_to_utility_nats": 3.63421581751063,
+      "mean_human_evidence_probability": 0.6712275721321306,
+      "mean_entropy_nats": 0.827747576607009,
+      "mean_top3_probability": 0.8634741578145815
+    },
+    {
+      "temperature": 0.3,
+      "questions": 2172,
+      "mean_kl_human_to_utility_nats": 1.848641754216876,
+      "mean_human_evidence_probability": 0.5474310686801329,
+      "mean_entropy_nats": 1.737055865565601,
+      "mean_top3_probability": 0.6716723936236774
+    },
+    {
+      "temperature": 1.0,
+      "questions": 2172,
+      "mean_kl_human_to_utility_nats": 2.334995623107711,
+      "mean_human_evidence_probability": 0.1721707841362318,
+      "mean_entropy_nats": 3.575945191393728,
+      "mean_top3_probability": 0.2457482731223395
+    }
+  ],
+  "selected_temperature": 0.3
+}
