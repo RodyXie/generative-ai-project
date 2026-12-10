@@ -34,6 +34,7 @@ Per-member setup and pipeline details: `code/README.md` (data and selectors), `r
 - [RQ3: disagreement cases, labeling rules and merged labels](reports/rq3/README.md)
 - [Test freeze protocol](test_freeze/test_protocol.md) · [frozen settings and input hashes](test_freeze/freeze_protocol_test.json)
 - [Ranking-input check](reports/data/test_check_rankings.json) · [test-run verification](reports/data/test_verify_test_run.json)
+- [Dev robustness retrains: training noise, candidate sampling, multi-reference targets](scripts/robustness/README.md)
 
 ## Data
 

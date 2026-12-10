@@ -224,3 +224,16 @@ Redundancy among the three passages (mean pairwise word-set Jaccard): human 0.14
 - Utility's three passages are only slightly more redundant than human's.
 
 This is direct evidence that independent utility scoring can ignore complementarity, but its effect on the final version (τ=0.1) is limited.
+
+## Table 5 · Dev robustness retrains of τ=0.1 (QLoRA-Qwen, 1,005 questions, 2026-12-10)
+
+Run after the single test run; test was not touched. One training seed each, same trainer settings and frozen generator.
+
+| Run | What changes | Answer F1 | Evidence F1 | vs. A control | vs. human |
+|---|---|---:|---:|---|---|
+| A control | identical retrain (training noise) | 46.29 | 33.35 | — | +0.00 [−0.99, 1.03] |
+| B same subsets | utility trains on the human selector's candidate subsets | 45.60 | 33.30 | −0.69 [−1.52, 0.13] | −0.68 [−1.71, 0.35] |
+| C multi-reference | targets averaged over all eligible references (60 training questions change) | 46.25 | 33.32 | −0.04 [−0.33, 0.26] | −0.04 [−1.02, 0.97] |
+
+Neither the candidate-sampling difference nor using only the first reference moves dev Answer F1 beyond retraining noise (A vs. original τ=0.1: −0.34 [−1.01, 0.31]).
+Scripts: [`scripts/robustness/`](../scripts/robustness/README.md) · data: `reports/data/robustness/`.
