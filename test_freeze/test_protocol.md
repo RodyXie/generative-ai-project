@@ -1,145 +1,144 @@
-# held-out test 冻结协议（已于 2026-11-30 冻结）
+# Held-out test freeze protocol (frozen 2026-11-30)
 
-机器可读的[冻结协议](freeze_protocol_test.json)记录输入哈希和签名。[测试结果](../reports/test_results.md)记录实际执行情况。下列步骤保留为冻结时的操作记录。
+The machine-readable [frozen protocol](freeze_protocol_test.json) records input hashes and sign-offs. [Test results](../reports/test_results.md) record what was actually run. The steps below are kept as written at freeze time.
 
-`$C` 指仓库根目录（本机快照为 `src/generative-ai-project`）。脚本都在 `$C/test_freeze/`，并已在 dev 上演练通过（第 7 节）。
+`$C` is the repository root. All scripts are in `$C/test_freeze/` and were rehearsed on dev (section 7).
 
-## 0 · 当前状态：**已冻结（2026-11-30 20:47 UTC），已运行（2026-12-01 00:00–02:59 UTC）**
+## 0 · Status: **frozen (2026-11-30 20:47 UTC), run (2026-12-01 00:00–02:59 UTC)**
 
-运行结果：Gate 0/1/2 全部通过，主比较 +1.60 [+0.57, +2.62] → `above_zero`（utility 更好）。完整结果和判读见 [测试结果](../reports/test_results.md)。按协议，不再改动比较方式、温度或条件。
+Result: Gates 0/1/2 all passed; primary contrast +1.60 [+0.57, +2.62] → `above_zero` (utility better). Full results and reading: [test results](../reports/test_results.md). Per the protocol, no contrast, temperature or condition is changed afterwards.
 
+All three members confirmed:
+- Lanfang: 11-30;
+- Yudi: 11-29, in writing (handoff notes, section 4);
+- Rody: 11-30, relayed by Lanfang.
 
-三人已确认：
-- Lanfang：11-30 确认；
-- Yudi：11-29 书面确认（交接文档第 4 节）；
-- Rody：11-30 确认，由 Lanfang 转述。
+`test_freeze/freeze_protocol_test.json` has status `frozen`; its SHA-256 is `44825e3e9975cf6584e1ef165ea98a64f62854d70eac4ef093bd871352105b6c`. After freezing, `check_rankings.py` enforced every hash and passed again; the 5 local generation code files also matched `code_sha256`.
 
-`test_freeze/freeze_protocol_test.json` 的状态已改为 `frozen`，文件 SHA-256 为 `44825e3e9975cf6584e1ef165ea98a64f62854d70eac4ef093bd871352105b6c`。冻结后 `check_rankings.py` 强制比对所有 SHA，再次通过；本地 5 个生成代码文件也与 `code_sha256` 一致。
+Hashes of the scoring files (not in the protocol's `code_sha256`; Gate 2 rescores with them):
+- `c_evaluate.py`: `6602adfe…`
+- `qasper_evaluator.py`: `781aba7c…`
+- `compare_utility_dev.py`: `7878f6d8…`
 
-另外记录评分相关文件的 SHA（不在协议的 `code_sha256` 里，Gate 2 会用它们重新评分）：
-- `c_evaluate.py`：`6602adfe…`
-- `qasper_evaluator.py`：`781aba7c…`
-- `compare_utility_dev.py`：`7878f6d8…`
+### Input checks before freezing (11-30)
 
-### 冻结前的输入核对（11-30）
-
-| 输入 | SHA-256 | 核对 |
+| Input | SHA-256 | Check |
 |---|---|---|
-| `data/raw/qasper-test-v0.3.json` | `6e29ad41…84e5` | 官方发布包 |
-| `candidates_test.jsonl`（Yudi） | `dd17ee8a…e57e9` | 与报告一致；train/dev 未被改写 |
-| `questions_test.jsonl`（Yudi） | `3003a5fa…6c87c` | 与报告一致 |
-| `selections_human_test.jsonl`（Yudi） | `eecdf397…f795` | 与报告一致；manifest 中脚本 SHA 与 `yudi/data-selector` `c70ffc5` 一致；同一模型在 dev 上逐字节复现 |
-| `selections_utility_test.jsonl`（Rody，τ=0.1） | `d6f115d8…f604` | 与报告一致；Rody 报告 dev 上 top-10 顺序 1,005/1,005 一致（分数差 ≤0.0001）；C 未独立复现 |
-| `selections_bm25_test.jsonl`（Rody） | `edffad09…870f` | 与报告一致；C 独立复现，dev 和 test 都逐字节一致 |
+| `data/raw/qasper-test-v0.3.json` | `6e29ad41…84e5` | Official release |
+| `candidates_test.jsonl` (Yudi) | `dd17ee8a…e57e9` | Matches the report; train/dev not rewritten |
+| `questions_test.jsonl` (Yudi) | `3003a5fa…6c87c` | Matches the report |
+| `selections_human_test.jsonl` (Yudi) | `eecdf397…f795` | Matches the report; script hash in the manifest matches `yudi/data-selector` `c70ffc5`; the same model reproduces dev byte for byte |
+| `selections_utility_test.jsonl` (Rody, τ=0.1) | `d6f115d8…f604` | Matches the report; Rody reports dev top-10 order identical on 1,005/1,005 (score differences ≤0.0001); not independently reproduced by Lanfang |
+| `selections_bm25_test.jsonl` (Rody) | `edffad09…870f` | Matches the report; independently reproduced by Lanfang, byte-identical on dev and test |
 
-`check_rankings.py` 对三份排名的完整核对已通过：同一候选池、同一组 1,451 题、416 篇论文。所有 SHA 已填入 `test_freeze/freeze_protocol_test.json`，签名后把 `status` 改为 `frozen`，脚本会强制检查这些 SHA。
+`check_rankings.py` passed the full check of all three rankings: same candidate pool, same 1,451 questions, 416 papers. All hashes are in `test_freeze/freeze_protocol_test.json`; after sign-off `status` was set to `frozen`, and the scripts enforce these hashes.
 
-尚未处理：Rody 的两份排名被推到了 `rody/bm25` `0ecc9e8`（GitHub），与"许可确认前不上传 test 派生文件"的约定不一致，待团队决定是否保留。这不影响冻结内容，因为协议只认 SHA。
+Note: Rody's two test rankings were briefly pushed to GitHub (`rody/bm25` `0ecc9e8`), against the agreement not to upload test-derived files; they were later removed. This does not affect the frozen content, since the protocol checks hashes only.
 
-## 1 · 目的与范围
+## 1 · Purpose and scope
 
-- **只跑一次**，用来回答：在冻结的同一个生成器下，人工监督的 selector（human）和生成器监督的 selector（utility τ=0.1）选出的证据，哪一个让答案更好？
-- **顺带复核 RQ1**：选三段 vs 全文（full4k、full16k）、human vs BM25。
-- dev 上的所有选择（包括选 τ=0.1）都已结束。test 结果**不用于任何选择**。
+- **Run once** to answer: with the same frozen generator, does evidence from the human-supervised selector (human) or the generator-supervised selector (utility τ=0.1) give better answers?
+- **Also re-check RQ1**: three passages vs. full text (full4k, full16k), and human vs. BM25.
+- All dev-based choices (including picking τ=0.1) are finished. Test results are **not used for any choice**.
 
-## 2 · 冻结项（与 dev 完全相同，不再改变）
+## 2 · Frozen items (identical to dev)
 
-| 项目 | 值 |
+| Item | Value |
 |---|---|
-| 生成器 | `Qwen/Qwen2.5-7B-Instruct` @ `a09a35458c702b33eeacc393d103063234e8bc28` + 适配器 `outputs/c/qlora-train-3/adapter`（6 个文件的 SHA 写在 JSON 里，权重 `a1f71e18…`） |
-| 推理 | bfloat16，greedy（`do_sample=False`，`num_beams=1`），最多 128 个输出 token，seed 42 |
-| prompt | `c-draft-v1`，SHA `f2df78c0…` |
-| 证据组装 | top-3（k=3）；正文段落按原文顺序，图表标题放在正文之后；选段条件不给标题和摘要；full4k/16k 依次放标题、摘要、正文，按 4,096 / 16,384 个证据 token 截断 |
-| 代码 | `c_generate.py`、`c_runtime.py`、`c_preflight.py`、`c_prompt.py`、`common.py` 当前的 SHA（JSON 的 `code_sha256`），即 11-28 加入 `--split` 之后的版本 |
-| 评分 | 官方 QASPER evaluator（`code/third_party/qasper_evaluator.py`，与官方 test 发布包里的版本一致），Answer F1 和 Evidence F1；每题对多个参考答案取最高分 |
+| Generator | `Qwen/Qwen2.5-7B-Instruct` @ `a09a35458c702b33eeacc393d103063234e8bc28` + adapter `outputs/c/qlora-train-3/adapter` (hashes of its 6 files in the JSON; weights `a1f71e18…`) |
+| Inference | bfloat16, greedy (`do_sample=False`, `num_beams=1`), at most 128 output tokens, seed 42 |
+| Prompt | `c-draft-v1`, SHA `f2df78c0…` |
+| Evidence assembly | top-3 (k=3); body paragraphs in document order, captions after body text; selection conditions get no title or abstract; full4k/16k give title, abstract, then body, truncated at 4,096 / 16,384 evidence tokens |
+| Code | current hashes of `c_generate.py`, `c_runtime.py`, `c_preflight.py`, `c_prompt.py`, `common.py` (`code_sha256` in the JSON), i.e. the version after `--split` was added on 11-28 |
+| Scoring | official QASPER evaluator (`code/third_party/qasper_evaluator.py`, same as in the official test release), Answer F1 and Evidence F1; max over reference answers per question |
 
-## 3 · 输入（12/1 填写 JSON 中的 null）
+## 3 · Inputs (null fields in the JSON filled on 12-01)
 
-| 输入 | 负责人 | 要求 | JSON 字段 |
+| Input | Owner | Requirement | JSON field |
 |---|---|---|---|
-| test 参考答案 `data/raw/qasper-test-v0.3.json` | C | 官方发布包，SHA `6e29ad41…84e5`（已填） | `gold` |
-| `candidates_test.jsonl`、`questions_test.jsonl` | A | 用 `data_prep.py` 的 `process_split` **只处理 test**，不重写 train/dev（脚本会核对 train/dev 文件的 SHA）；把文件和它们的 SHA 交给 C 和 B | `processed_sha256` |
-| `selections_human_test.jsonl` | A | **与 dev 同一个** human 模型（`outputs/selectors/human/model/`）；用同一份 `candidates_test.jsonl`；每题 top-10，`method: "human"`；附上所用候选段文件的 SHA | `selections.human` |
-| `outputs/selectors/utility/selections_utility_test.jsonl`（同目录的 `selections_utility_dev.jsonl` 是 τ=1.0，这份 test 文件必须是 τ=0.1） | B | Release `utility-three-temperatures-2026-11-26` 的 **τ=0.1** 权重；同一份候选段；`method: "utility"`；附上候选段 SHA | `selections.utility` |
-| `selections_bm25_test.jsonl` | B | 与 dev 相同的 BM25 设置；同一份候选段；`method: "bm25"`；附上候选段 SHA | `selections.bm25` |
+| Test references `data/raw/qasper-test-v0.3.json` | Lanfang | Official release, SHA `6e29ad41…84e5` (filled) | `gold` |
+| `candidates_test.jsonl`, `questions_test.jsonl` | Yudi | Use `process_split` in `data_prep.py` **on test only**, without rewriting train/dev (the script checks train/dev hashes); send the files and hashes to Lanfang and Rody | `processed_sha256` |
+| `selections_human_test.jsonl` | Yudi | **The same** human model as dev (`outputs/selectors/human/model/`); the same `candidates_test.jsonl`; top-10 per question, `method: "human"`; report the candidate-file hash | `selections.human` |
+| `outputs/selectors/utility/selections_utility_test.jsonl` (the dev file in that folder is τ=1.0; this test file must be τ=0.1) | Rody | **τ=0.1** weights from Release `utility-three-temperatures-2026-11-26`; same candidates; `method: "utility"`; report the candidate-file hash | `selections.utility` |
+| `selections_bm25_test.jsonl` | Rody | Same BM25 settings as dev; same candidates; `method: "bm25"`; report the candidate-file hash | `selections.bm25` |
 
-**怎么填**：所有文件放到位后，在 `$C` 下运行：
+**How to fill**: with all files in place, run from `$C`:
 
 ```bash
 python3 test_freeze/check_rankings.py --protocol test_freeze/freeze_protocol_test.json --write-hashes
 ```
 
-把输出的 SHA 填进 JSON，把三位生产者各自报告的候选段 SHA 填进 `candidates_sha256_reported`，签名并改为 `frozen`。然后再运行一次（这次不加 `--write-hashes`），必须显示 `passed: true`。
+Put the printed hashes into the JSON and the candidate hashes each producer reported into `candidates_sha256_reported`, sign, and set `frozen`. Then run again without `--write-hashes`; it must show `passed: true`.
 
-**如果 A 的 human 模型已经丢失**：只能重训，要在 JSON 的 `selections.human.model` 和终稿里写明"test 用的 human selector 是重训版本，与 dev 版本不同"。
+**If Yudi's human model were lost**: it could only be retrained, and both `selections.human.model` in the JSON and the final report would have to say that the test human selector is a retrained version. (Not needed; the original model was used.)
 
-## 4 · 条件（推荐方案，6 个条件 × 1,451 题，一次跑完）
+## 4 · Conditions (6 conditions × 1,451 questions, one run)
 
-question-only、full4k、full16k、BM25 top-3、human top-3、utility τ=0.1 top-3。
+question-only, full4k, full16k, BM25 top-3, human top-3, utility τ=0.1 top-3.
 
-**不跑**：τ=0.3、τ=1.0、oracle、k=1/5。不再在 test 上加任何条件。
+**Not run**: τ=0.3, τ=1.0, oracle, k=1/5. No further conditions are added on test.
 
-## 5 · 预先登记的比较与判读
+## 5 · Pre-registered contrasts and decision rules
 
-统一方法：论文聚类配对 percentile bootstrap，4,000 次，seed 20261116，与 `scripts/compare_utility_dev.py` 是同一实现，`verify_test_run.py` 会用该脚本交叉核对主比较。
+Method: paper-clustered paired percentile bootstrap, 4,000 resamples, seed 20261116, the same implementation as `scripts/compare_utility_dev.py`; `verify_test_run.py` cross-checks the primary contrast with that script.
 
-**主比较**：utility τ=0.1 − human 的 Answer F1。
+**Primary contrast**: Answer F1 of utility τ=0.1 − human.
 
-| 95% 区间 | 结论写法 |
+| 95% interval | Conclusion |
 |---|---|
-| 包含 0 | 两种监督方式选出的证据，让同一个生成器答得一样好，看不出差异；dev 上 τ=1.0 的 human 优势来自 utility 训练标签过平，不是人工监督本身更好 |
-| 整体 > 0 | utility（τ=0.1）在 test 上优于 human；必须注明 τ 是在 dev 上按 Answer F1 选出的、每档只训练了一个 seed，并报告效应大小 |
-| 整体 < 0 | human 在 test 上优于 utility（τ=0.1）；dev 上的 +0.35 是 dev 选择带来的乐观偏差 |
+| Contains 0 | Both kinds of supervision give evidence the generator answers equally well from; the dev advantage of human at τ=1.0 came from overly flat utility targets, not from human supervision being better |
+| Entirely > 0 | Utility (τ=0.1) beats human on test; state that τ was chosen on dev Answer F1 with one seed per setting, and report the effect size |
+| Entirely < 0 | Human beats utility (τ=0.1) on test; the dev +0.35 was optimism from dev-based selection |
 
-**次要比较**（描述性，用来复核 RQ1；不做多重比较校正，只报告方向和区间）：
-- human − BM25（dev：+8.32）
-- full16k − full4k（dev：+3.66）
-- full16k − human（dev：+1.97，区间包含 0）
-- human − full4k（dev：+1.69，区间包含 0）
+**Secondary contrasts** (descriptive, to re-check RQ1; no multiple-comparison correction; direction and interval only):
+- human − BM25 (dev: +8.32)
+- full16k − full4k (dev: +3.66)
+- full16k − human (dev: +1.97, interval contains 0)
+- human − full4k (dev: +1.69, interval contains 0)
 
-**不允许**：
-- 看到结果后更换温度、条件或比较方式；
-- 因为分数不理想而重跑；
-- 删题或只报告部分题目；
-- 把次要比较改成主比较。
+**Not allowed**:
+- changing temperature, conditions or contrasts after seeing results;
+- re-running because scores look bad;
+- dropping questions or reporting a subset;
+- promoting a secondary contrast to primary.
 
-## 6 · 运行步骤（12/2）
+## 6 · Run steps (planned for 12-02; actually run 12-01)
 
-1. Lanfang 授权启动实例（约 3–5 小时，约 $3.5–5），确认安全组放行当前 IP。
-2. 把 test 参考答案、两个 test 候选段文件、三份 test 排名和冻结后的 JSON 放到远端对应路径。远端 `scripts/` 目录属于 root，`test_freeze/` 是新目录，可以直接放。
-3. **先跑 3 题 dev 演练**（约 5 分钟 GPU，不碰 test）：
+1. Lanfang authorizes starting the instance (about 3–5 hours, about $3.5–5) and checks that the security group allows the current IP.
+2. Copy the test references, the two test candidate files, the three test rankings and the frozen JSON to the remote paths.
+3. **First a 3-question dev rehearsal** (about 5 GPU minutes, no test data):
    ```bash
    bash test_freeze/run_test_six.sh --pilot-dev
    ```
-4. **正式运行**：
+4. **Real run**:
    ```bash
    bash test_freeze/run_test_six.sh test_freeze/freeze_protocol_test.json --shutdown
    ```
-   脚本依次执行：
-   - **Gate 0**：协议已冻结、三人已签名、bf16 GPU、prompt、适配器、代码、数据、排名的 SHA 都与协议一致；
-   - **Gate 1**：`check_rankings.py`，确认三份排名用的是同一个候选池、覆盖同一组题；
-   - 依次生成并评分 human、utility、bm25、question-only、full4k、full16k；
-   - **Gate 2**：`verify_test_run.py`。
+   The script runs:
+   - **Gate 0**: protocol frozen and signed by all three; bf16 GPU; prompt, adapter, code, data and ranking hashes match the protocol;
+   - **Gate 1**: `check_rankings.py`, confirming the three rankings use the same candidate pool and cover the same questions;
+   - generation and scoring of human, utility, bm25, question-only, full4k, full16k in turn;
+   - **Gate 2**: `verify_test_run.py`.
 
-   日志在 `outputs/c/test/run_test_six.log`。加了 `--shutdown` 时，脚本退出后（成功或失败）1 分钟自动关机，防止空转计费。
-5. 中断时：只能用同一份协议重新运行这个脚本（已有 `run.json` 的条件会自动续跑），不能改任何输入。
-6. 结果拷回本机 `$C/outputs/c/test/`，在本机再跑一次 Gate 2 确认，然后确认 EC2 为 stopped。
+   The log is `outputs/c/test/run_test_six.log`. With `--shutdown`, the instance powers off 1 minute after the script exits (success or failure), to avoid idle billing.
+5. If interrupted: only rerun this script with the same protocol (conditions that already have `run.json` resume automatically); no input may change.
+6. Copy results back to `$C/outputs/c/test/`, rerun Gate 2 locally, and confirm the EC2 instance is stopped.
 
-## 7 · 核对脚本与 dev 演练（11-28 已完成）
+## 7 · Check scripts and dev rehearsal (done 11-28)
 
-| 脚本 | 作用 | dev 演练结果 |
+| Script | What it checks | Dev rehearsal |
 |---|---|---|
-| `check_rankings.py` | 处理后的候选段和题目能通过 C 的预检；题数和论文数符合预期；三份排名覆盖同一组题、编号都在同一个候选池里、每题至少 3 段、分数单调不增；参考答案与题目一致；train/dev 文件没被改写；生产者报告的候选段 SHA 一致 | 正常输入通过；缺题、混入其他论文的编号、frozen 状态下哈希不符、train 文件被改写、生产者报告了不同的候选段——5 种情况都被拦下 |
-| `verify_test_run.py` | 6 个运行都完整且没有缺题；生成器身份、数据、代码和排名的 SHA 都与协议一致，6 个运行之间也一致；选段条件只用了排名前 3 段；用官方评分重算，分数文件逐字节一致；计算预先登记的比较并应用判读规则 | 6 个 dev 运行（utility 为 τ=0.1）通过，数字与表 1 一致，主比较与 `human_vs_utility.json` 完全相同（+0.35 [−0.64, 1.35]，判读为"包含 0"）；排名哈希错误、代码哈希错误、分数被改、协议未冻结、排名文件缺失——5 种情况都报告失败且没有崩溃 |
-| `run_test_six.sh` | Gate 0 → Gate 1 → 6 个条件 → Gate 2 | 语法检查通过；需要 GPU，12/2 先用 `--pilot-dev` 实测 |
-| `dryrun_protocol_dev.json` | 只用于演练，不用于 test | — |
+| `check_rankings.py` | Processed candidates and questions pass the generator preflight; question and paper counts are as expected; the three rankings cover the same questions, all ids come from the same candidate pool, each question has ≥3 passages, and scores are non-increasing; references match the questions; train/dev files were not rewritten; producers reported the same candidate hash | Valid input passes; missing questions, ids from another paper, hash mismatch when frozen, a rewritten train file, and a different reported candidate hash were all caught (5 cases) |
+| `verify_test_run.py` | All 6 runs complete with no missing questions; generator identity, data, code and ranking hashes match the protocol and agree across runs; selection conditions used only the top 3 ranked passages; official rescoring reproduces score files byte for byte; computes the pre-registered contrasts and applies the decision rules | The 6 dev runs (utility τ=0.1) pass, numbers match Table 1, and the primary contrast equals `human_vs_utility.json` (+0.35 [−0.64, 1.35], read as "contains 0"); wrong ranking hash, wrong code hash, altered scores, unfrozen protocol and missing ranking file all fail cleanly (5 cases) |
+| `run_test_six.sh` | Gate 0 → Gate 1 → 6 conditions → Gate 2 | Syntax checked; GPU run tested with `--pilot-dev` before the real run |
+| `dryrun_protocol_dev.json` | Rehearsal only, not for test | — |
 
-注意：两个核对脚本里的次要比较用的是 `compare_utility_dev.py` 的实现，区间端点与 A 的脚本约差 ±0.1（例如 dev 上 human − BM25：本实现 [6.20, 10.39]，A 的 [6.15, 10.49]）。test 结果统一用本实现。
+Note: secondary contrasts in the two check scripts use the `compare_utility_dev.py` implementation; interval endpoints differ from Yudi's script by about ±0.1 (e.g. dev human − BM25: [6.20, 10.39] here vs. [6.15, 10.49]). Test results use this implementation throughout.
 
-## 8 · 签名
+## 8 · Sign-off
 
-| 成员 | 确认内容 | 签名 / 日期 |
+| Member | Confirms | Date |
 |---|---|---|
-| Lanfang Hai（C） | 冻结项、条件、比较、判读规则、运行步骤 | |
-| Yudi Guo（A） | test 候选段和 human 排名、human 模型身份 | |
-| Rody Xie（B） | τ=0.1 和 BM25 的 test 排名、使用的候选段 | |
+| Lanfang Hai | Frozen items, conditions, contrasts, decision rules, run steps | 2026-11-30 |
+| Yudi Guo | Test candidates and human ranking, human model identity | 2026-11-29 |
+| Rody Xie | τ=0.1 and BM25 test rankings, candidates used | 2026-11-30 |
