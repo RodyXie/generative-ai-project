@@ -1,0 +1,7 @@
+{
+  "questions": 2172,
+  "changed": 60,
+  "mean_l1_change_on_changed": 0.41672014479301134,
+  "first_reference_rescore_l1_mean": 0.026634114533457594,
+  "first_reference_rescore_l1_max": 0.1578162559781265
+}

@@ -1,0 +1,24 @@
+{
+  "condition": "utility",
+  "split": "dev",
+  "score_scale": "0-1",
+  "num_questions": 1005,
+  "official": {
+    "Answer F1": 0.46246210390262743,
+    "Answer F1 by type": {
+      "extractive": 0.5079290942262573,
+      "abstractive": 0.2284087033195492,
+      "boolean": 0.7936507936507936,
+      "none": 0.3466666666666667
+    },
+    "Evidence F1": 0.33319880782567346,
+    "Missing predictions": 0
+  },
+  "answer_type_counts": {
+    "extractive": 555,
+    "abstractive": 249,
+    "boolean": 126,
+    "none": 75
+  },
+  "per_question_matches_official": true
+}

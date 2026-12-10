@@ -1,0 +1,128 @@
+{
+  "original_tau0p1_vs_human": {
+    "base": "c/qlora-dev/human/scores_human_dev.jsonl",
+    "other": "c/utility-temperatures/tau0p1/scores_utility_dev.jsonl",
+    "answer_f1": [
+      46.283527317531224,
+      46.631207864514764
+    ],
+    "evidence_f1": [
+      35.331496585227924,
+      33.53396189217085
+    ],
+    "difference": 0.3476805469835398,
+    "ci95": [
+      -0.6426633376645461,
+      1.352998901722054
+    ],
+    "identical_answers": 802
+  },
+  "A_control_vs_human": {
+    "base": "c/qlora-dev/human/scores_human_dev.jsonl",
+    "other": "gen/A_control/utility/scores_utility_dev.jsonl",
+    "answer_f1": [
+      46.283527317531224,
+      46.28732364243833
+    ],
+    "evidence_f1": [
+      35.331496585227924,
+      33.3464147792506
+    ],
+    "difference": 0.003796324907106907,
+    "ci95": [
+      -0.9942874777806536,
+      1.0299525525990234
+    ],
+    "identical_answers": 810
+  },
+  "A_control_vs_original": {
+    "base": "c/utility-temperatures/tau0p1/scores_utility_dev.jsonl",
+    "other": "gen/A_control/utility/scores_utility_dev.jsonl",
+    "answer_f1": [
+      46.631207864514764,
+      46.28732364243833
+    ],
+    "evidence_f1": [
+      33.53396189217085,
+      33.3464147792506
+    ],
+    "difference": -0.3438842220764329,
+    "ci95": [
+      -1.010343014609936,
+      0.31317045190476095
+    ],
+    "identical_answers": 939
+  },
+  "B_same_subset_vs_A": {
+    "base": "gen/A_control/utility/scores_utility_dev.jsonl",
+    "other": "gen/B_same_subset/utility/scores_utility_dev.jsonl",
+    "answer_f1": [
+      46.28732364243833,
+      45.60211076339042
+    ],
+    "evidence_f1": [
+      33.3464147792506,
+      33.30495430495431
+    ],
+    "difference": -0.68521287904791,
+    "ci95": [
+      -1.515990539087777,
+      0.13101777751195254
+    ],
+    "identical_answers": 913
+  },
+  "B_same_subset_vs_human": {
+    "base": "c/qlora-dev/human/scores_human_dev.jsonl",
+    "other": "gen/B_same_subset/utility/scores_utility_dev.jsonl",
+    "answer_f1": [
+      46.283527317531224,
+      45.60211076339042
+    ],
+    "evidence_f1": [
+      35.331496585227924,
+      33.30495430495431
+    ],
+    "difference": -0.681416554140803,
+    "ci95": [
+      -1.7136291512813737,
+      0.3454534438175574
+    ],
+    "identical_answers": 800
+  },
+  "C_multiref_vs_A": {
+    "base": "gen/A_control/utility/scores_utility_dev.jsonl",
+    "other": "gen/C_multiref/utility/scores_utility_dev.jsonl",
+    "answer_f1": [
+      46.28732364243833,
+      46.24621039026274
+    ],
+    "evidence_f1": [
+      33.3464147792506,
+      33.319880782567346
+    ],
+    "difference": -0.0411132521755917,
+    "ci95": [
+      -0.3277234977775521,
+      0.2636366837810783
+    ],
+    "identical_answers": 997
+  },
+  "C_multiref_vs_human": {
+    "base": "c/qlora-dev/human/scores_human_dev.jsonl",
+    "other": "gen/C_multiref/utility/scores_utility_dev.jsonl",
+    "answer_f1": [
+      46.283527317531224,
+      46.24621039026274
+    ],
+    "evidence_f1": [
+      35.331496585227924,
+      33.319880782567346
+    ],
+    "difference": -0.03731692726848479,
+    "ci95": [
+      -1.018585504043118,
+      0.9689546065431311
+    ],
+    "identical_answers": 809
+  }
+}
