@@ -1,61 +1,61 @@
-# held-out test 结果（2026-12-01，按冻结协议只运行一次）
+# Held-out test results (2026-12-01, run once under the frozen protocol)
 
-**运行**：2026-12-01 00:00–02:59 UTC，AWS g5.xlarge（A10G）。协议 `test_freeze/freeze_protocol_test.json`（已冻结，SHA `44825e3e…105b6c`）。Gate 0（冻结身份、SHA）、Gate 1（排名核对：1,451 题 / 416 篇论文）、Gate 2（结果核对）全部通过，`failures: []`。
+**Run**: 2026-12-01 00:00–02:59 UTC on AWS g5.xlarge (A10G). Protocol: `test_freeze/freeze_protocol_test.json` (frozen, SHA `44825e3e…105b6c`). Gate 0 (frozen identities and hashes), Gate 1 (ranking checks: 1,451 questions / 416 papers) and Gate 2 (result checks) all passed with `failures: []`.
 
-**复核**：
-- 运行结束后，脚本按 `--shutdown` 自动关机。12-01 拉回全部 57 个文件，与远端的 SHA-256 逐个一致。
-- 在本机用同一协议重跑 `verify_test_run.py`，除时间戳外，结果与远端逐字节相同。
-- 结果副本：`data/test_verify_test_run.json`、`data/test_check_rankings.json`；完整输出在 `$C/outputs/c/test/`。
+**Verification**:
+- After the run the script shut the instance down (`--shutdown`). On 12-01 all 57 output files were pulled back and matched the remote SHA-256 one by one.
+- Re-running `verify_test_run.py` locally under the same protocol gave byte-identical results apart from timestamps.
+- Copies of the checks: [`data/test_verify_test_run.json`](data/test_verify_test_run.json), [`data/test_check_rankings.json`](data/test_check_rankings.json). Per-question test outputs are kept locally and not committed.
 
-生成器、prompt、解码设置与 dev 完全相同（QLoRA-Qwen，见[实验结果汇总](results.md)）。所有分数为百分制。区间是按论文配对的 bootstrap 95% 区间（4,000 次，seed 20261116），**只反映题目抽样，不含 selector 训练的随机性**。
+Generator, prompt and decoding are identical to dev (QLoRA-Qwen; see [the results summary](results.md)). Scores are percentages. Intervals are paper-clustered paired bootstrap 95% intervals (4,000 resamples, seed 20261116) and **reflect question sampling only, not selector training randomness**.
 
-## 1 · 六个条件（1,451 题 / 416 篇论文）
+## 1 · Six conditions (1,451 questions / 416 papers)
 
-| 条件 | Answer F1 | Evidence F1 | 触顶（128 token） | 空答案 | 平均证据 token | dev Answer F1（对照） |
+| Condition | Answer F1 | Evidence F1 | Hit 128-token cap | Empty answers | Mean evidence tokens | Dev Answer F1 (reference) |
 |---|---:|---:|---:|---:|---:|---:|
 | question-only | 20.27 | — | 82 | 0 | 0 | 16.08 |
 | full4k | 54.04 | — | 12 | 0 | 3,728 | 44.60 |
 | full16k | **57.95** | — | 16 | 0 | 5,268 | 48.25 |
 | BM25 top-3 | 41.75 | 20.23 | 8 | 0 | 391 | 37.96 |
 | human top-3 | 54.00 | **38.76** | 15 | 0 | 396 | 46.28 |
-| utility top-3（τ=0.1） | 55.60 | 37.44 | 13 | 0 | 425 | 46.63 |
+| utility top-3 (τ=0.1) | 55.60 | 37.44 | 13 | 0 | 425 | 46.63 |
 
-test 的整体分数比 dev 高约 8–10 分，各条件同步上升。这是题集差异，跨 split 的绝对分数不可直接比较，只比较同一 split 内的配对差值。全文条件不选证据，Evidence F1 不适用。
+Test scores are about 8–10 points higher than dev across all conditions. This is a difference between question sets, so absolute scores should not be compared across splits; only paired differences within a split are compared. Full-text conditions select no passages, so Evidence F1 does not apply.
 
-## 2 · 预先登记的比较
+## 2 · Pre-registered contrasts
 
-| 比较 | 差值 | 配对区间 | dev 上的同一比较 |
+| Contrast | Difference | Paired interval | Same contrast on dev |
 |---|---:|---|---|
-| **utility τ=0.1 − human（主比较）** | **+1.60** | **[+0.57, +2.62]** | +0.35 [−0.64, 1.35] |
+| **utility τ=0.1 − human (primary)** | **+1.60** | **[+0.57, +2.62]** | +0.35 [−0.64, 1.35] |
 | human − BM25 | +12.25 | [+10.29, +14.18] | +8.32 [6.15, 10.49] |
 | full16k − full4k | +3.91 | [+2.56, +5.29] | +3.66 [2.22, 5.10] |
 | full16k − human | +3.95 | [+2.00, +5.94] | +1.97 |
 | human − full4k | −0.04 | [−2.31, +2.19] | +1.69 [−0.74, 4.13] |
 
-主比较由两套实现分别计算（`verify_test_run.py` 与 `scripts/compare_utility_dev.py --split test`），结果一致。
+The primary contrast was computed by two separate implementations (`verify_test_run.py` and `scripts/compare_utility_dev.py --split test`) with identical results.
 
-## 3 · 按冻结规则的判读
+## 3 · Reading under the frozen rule
 
-主比较的区间整体大于 0，对应协议第 5 节的 **"utility 更好"** 分支：
+The primary interval lies entirely above zero, which is the **"utility better"** branch of protocol section 5:
 
-> utility（τ=0.1）在 test 上优于 human。必须注明：τ 是在 dev 上按 Answer F1 选出的，每档只训练了一个 seed；同时报告效果大小。
+> Utility (τ=0.1) beats human on test. State that τ was chosen on dev Answer F1 and that each setting was trained with one seed, and report the effect size.
 
-可以写的结论：
-1. **RQ2**：在固定的生成器下，用生成器 utility 监督（τ=0.1）训练的选段器，在没参与任何选择的 test 上，Answer F1 比人工监督的选段器高 1.60 分（区间 +0.57 到 +2.62）。
-2. **"像人"不等于"有用"在 test 上再次出现**：utility 的 Evidence F1 比 human 低 1.3 分，Answer F1 却高 1.6 分。与人工标注更一致的选段，并没有让 Qwen 答得更好。
-3. **选段 vs 读全文**：
-   - 在 test 上，选三段（human 或 utility）与 full4k 相当；
-   - full16k 比 human 高 3.95 [2.00, 5.94]，比 utility 也高约 2.3 分。
-   - 所以对这个生成器来说，只要上下文装得下，读长全文仍然最好。选段的价值在于只用约 1/9 的证据 token（约 400 对 3,728），就达到 4k 全文的水平。
-4. human − BM25（+12.25）、full16k − full4k（+3.91）与 dev 方向一致，并且都显著。
+Conclusions:
+1. **RQ2**: with the generator fixed, a selector supervised by generator utility (τ=0.1) scores 1.60 Answer F1 points higher than a human-supervised selector on a test set used for no choice (interval +0.57 to +2.62).
+2. **Human-like is not the same as useful, again on test**: utility's Evidence F1 is 1.3 points lower than human's, yet its Answer F1 is 1.6 points higher. Passages that agree more with the annotation did not help Qwen answer better.
+3. **Selection vs. reading the full text**:
+   - On test, three selected passages (human or utility) match full4k.
+   - full16k beats human by 3.95 [2.00, 5.94] and utility by about 2.3.
+   - So for this generator, reading a long prefix is still best when it fits. Selection's value is reaching full4k quality with about 1/9 of the evidence tokens (about 400 vs. 3,728).
+4. human − BM25 (+12.25) and full16k − full4k (+3.91) point the same way as on dev and are both significant.
 
-必须同时写明的限制：
-- τ=0.1 是在 dev 上从三档里挑出的，human 没有经过任何 dev 选择。test 结果消除了"在同一批数据上选择又评估"的偏差，但仍然只是 **一档温度、一个 seed** 的结果，区间不含 selector 训练的随机性。
-- 效果大小为 1.6 分，显著但不大，远小于 oracle 与选段器之间约 10 分的差距（dev）。主要瓶颈仍是"选对证据"。
-- 只用了一个生成器（QLoRA-Qwen，训练时见过人工证据）。结论不能推广到其他生成器。
-- 4k 截断分组、图表分组等细分分析没有预先登记；如果在 test 上补做，只能作为探索性结果报告。
+Caveats:
+- τ=0.1 was picked on dev among three temperatures; human had no dev-based choice. The test result removes the bias of choosing and evaluating on the same data, but it is still **one temperature and one seed**, and the interval excludes training randomness.
+- The effect (1.6 points) is significant but small, far below the roughly 10-point gap between the oracle and either selector on dev. The main bottleneck is still picking the right evidence.
+- Only one generator (QLoRA-Qwen, which saw human evidence during training) was used; the result may not transfer to other generators.
+- Subgroup analyses (4k truncation, figure/table questions) were not pre-registered; any test version would be exploratory.
 
-## 4 · 运行记录
+## 4 · Run log
 
-- 00:00:10 开始 human。各条件依次完成后，02:59:50 全部完成，Gate 2 通过，03:00:58 自动关机。
-- 本机同步脚本：00:00、01:00、02:00 三次拉取成功。03:00:42 那次拉取正好发生在关机的那一分钟，之后一直连不上，脚本按设计退出。12-01 04:57 重新开机拉取全部文件并核对后，已再次停机。不需要续跑，没有任何条件运行了两次。
+- Human started at 00:00:10. The conditions finished in turn; everything completed at 02:59:50, Gate 2 passed, and the instance shut down at 03:00:58.
+- The local sync script pulled successfully at 00:00, 01:00 and 02:00. The 03:00:42 pull fell in the shutdown minute, could not reconnect, and exited as designed. On 12-01 at 04:57 the instance was restarted, all files were pulled and checked, and it was stopped again. No resume was needed and no condition ran twice.
