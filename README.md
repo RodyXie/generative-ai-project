@@ -24,8 +24,16 @@ This `main` branch merges the three working branches: `yudi/data-selector`, `rod
 | Result summaries | Lanfang | `reports/results.md` (dev), `reports/test_results.md` (test), `reports/rq3/` |
 | Unmodified official evaluator | AllenAI | `code/third_party/qasper_evaluator.py` |
 
-Per-member setup and pipeline details: `code/README.md` (data and selectors), `README_C.md`
-(generator and evaluation), `UTILITY_HANDOFF.md` (utility scoring).
+Per-member setup and pipeline details: `code/README.md` (data and selectors), `reports/qlora.md`
+(generator training and evaluation), `UTILITY_HANDOFF.md` (utility scoring).
+
+## Results and verification
+
+- [Dev and test result tables](reports/results.md)
+- [Test: six conditions, pre-registered contrasts and caveats](reports/test_results.md)
+- [RQ3: disagreement cases, labeling rules and merged labels](reports/rq3/README.md)
+- [Test freeze protocol](test_freeze/test_protocol.md) · [frozen settings and input hashes](test_freeze/freeze_protocol_test.json)
+- [Ranking-input check](reports/data/test_check_rankings.json) · [test-run verification](reports/data/test_verify_test_run.json)
 
 ## Data
 
